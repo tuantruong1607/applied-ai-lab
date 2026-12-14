@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Applied AI Lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f8fa;
+      color: #172d39;
+      font:
+        16px/1.65 system-ui,
+        sans-serif;
+      --green: #087661;
+      --line: #dde5e8;
+      --dim: #586d79;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 550;
+    }
+    button:hover {
+      border-color: #15957a;
+      color: var(--green);
+    }
+    button:focus-visible {
+      outline: 3px solid #e4ac4b;
+    }
+    aside {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 300px;
+      border-right: 1px solid var(--line);
+      background: white;
+      overflow: auto;
+      padding: 24px 18px;
+    }
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-weight: 780;
+      letter-spacing: -0.7px;
+      font-size: 21px;
+      padding: 0 9px;
+    }
+    .progress {
+      margin: 23px 9px 28px;
+    }
+    progress {
+      display: block;
+      width: 100%;
+      height: 6px;
+      border: none;
+      margin-top: 9px;
+      accent-color: var(--green);
+    }
+    progress::-webkit-progress-bar {
+      background: #edf1f3;
+      border-radius: 8px;
+    }
+    progress::-webkit-progress-value {
+      background: var(--green);
+      border-radius: 8px;
+    }
+    small,
+    .note {
+      color: var(--dim);
+      font-size: 13px;
+    }
+    .row,
+    header,
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    nav button {
+      display: flex;
+      text-align: left;
+      width: 100%;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 9px;
+      border: 0;
+      line-height: 1.45;
+      font-size: 14px;
+      font-weight: 480;
+      margin-bottom: 2px;
+    }
+    nav button:hover {
+      background: #f4f7f9;
+    }
+    nav span {
+      color: #708490;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    nav button.active,
+    .active {
+      background: #dff3ec;
+      color: #006754;
+      font-weight: 680;
+    }
+    nav .active span {
+      color: inherit;
+    }
+    label,
+    .tag,
+    nav h3 {
+      font-weight: 720;
+      font-size: 11px;
+      letter-spacing: 1.45px;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+    nav h3 {
+      margin: 23px 10px 6px;
+      color: #687986;
+    }
+    main {
+      margin-left: 300px;
+    }
+    header {
+      padding: 14px 4%;
+      border-bottom: 1px solid var(--line);
+      background: white;
+    }
+    header button {
+      border: 0;
+      padding: 9px 14px;
+      color: #556773;
+    }
+    header div {
+      display: flex;
+      gap: 4px;
+    }
+    article {
+      max-width: 860px;
+      padding: 36px 34px 75px;
+      margin: auto;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(27px, 3vw, 38px);
+      line-height: 1.22;
+      letter-spacing: -1.25px;
+      margin: 9px 0 14px;
+    }
+    h2 {
+      font-size: 20px;
+      letter-spacing: -0.45px;
+      line-height: 1.4;
+      margin: 8px 0 14px;
+    }
+    p {
+      color: #374e5c;
+      margin: 9px 0;
+    }
+    .card {
+      background: white;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      padding: 24px 26px;
+      margin: 22px 0;
+      box-shadow: 0 3px 6px #20344303;
+    }
+    .primary {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+    .primary:hover {
+      background: #075c4d;
+      color: white;
+    }
+    .chart {
+      display: block;
+      width: 100%;
+      max-height: 240px;
+      margin: 14px auto 8px;
+    }
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+    }
+    .legend b {
+      font-weight: 550;
+    }
+    .legend b:before {
+      display: inline-block;
+      content: "";
+      background: currentColor;
+      border-radius: 9px;
+      width: 9px;
+      height: 9px;
+      margin-right: 6px;
+    }
+    #epochs {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    #epochs button {
+      padding: 5px 12px;
+    }
+    .hint {
+      border-radius: 12px;
+      background: #eaf6f2;
+      color: #135746;
+      padding: 14px 18px;
+      margin-top: 16px;
+      font-size: 15px;
+    }
+    .opt {
+      display: block;
+      text-align: left;
+      width: 100%;
+      margin: 10px 0;
+      padding: 14px;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .opt b {
+      margin-right: 16px;
+      color: var(--green);
+    }
+    .bad {
+      background: #fff3e7;
+      color: #86431d;
+    }
+    .bar {
+      margin-top: 20px;
+    }
+    .bar div {
+      display: flex;
+      gap: 6px;
+    }
+    pre {
+      background: #19303d;
+      color: #e1f6ef;
+      padding: 20px;
+      border-radius: 12px;
+      overflow: auto;
+      font-size: 14px;
+    }
+    #menu,
+    #close {
+      display: none;
+    }
+    #warning {
+      color: #854817;
+      background: #fff5d9;
+      text-align: center;
+    }
+    @media (max-width: 940px) {
+      aside {
+        display: none;
+        width: min(340px, 96vw);
+        z-index: 2;
+        box-shadow: 0 0 0 100vw #14263266;
+      }
+      aside.open {
+        display: block;
+      }
+      main {
+        margin: 0;
+      }
+      #menu,
+      #close {
+        display: block;
+      }
+      #close {
+        float: right;
+        padding: 4px 9px;
+      }
+      article {
+        padding: 26px 18px 60px;
+      }
+      header {
+        padding: 10px;
+        gap: 0;
+      }
+      header button {
+        font-size: 13px;
+        padding: 9px 8px;
+      }
+      .card {
+        padding: 18px;
+      }
+      .legend {
+        font-size: 12px;
+      }
+      #epochs button {
+        padding: 5px 9px;
+      }
+    }
+  </style>
+  <aside>
+    <button id="close" aria-label="Đóng mục lục">×</button>
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36">
+        <rect width="36" height="36" rx="11" fill="#087661" />
+        <path
+          d="M8 14l10-5 10 5-10 5zM8 19l10 5 10-5M8 24l10 5 10-5"
+          stroke="#fff"
+          stroke-width="2"
+          stroke-linejoin="round"
+          fill="none"
+        /></svg
+      >Applied AI Lab
+    </div>
+    <div class="progress">
+      <div class="row">
+        <small>Bài đã làm đúng</small><strong id="count"></strong>
+      </div>
+      <progress id="meter"></progress>
+    </div>
+    <nav></nav>
+  </aside>
+  <main>
+    <header>
+      <div>
+        <button id="menu">☰ Bài học</button><button id="learn">Học</button
+        ><button id="review">Ôn tập</button>
+      </div>
+      <button id="data">Tiến độ ↗</button>
+    </header>
+    <div id="warning" role="status"></div>
+    <article></article>
+  </main>
+  <script id="pack-data" type="application/json">
+    {"title":"Applied AI Lab","source_type":"text","source_ref":"course/lessons.json","summary":"","detailed_notes":"","key_concepts":["Overfitting và chọn checkpoint","Chia dữ liệu theo thời gian","Data leakage","Nhãn yếu và thiên lệch","Precision, Recall và F1","Ngưỡng và chi phí","List, set và dict","Đọc diff và tìm lỗi","Embedding theo ngữ cảnh","Self-attention và mask","Từ tensor đến loss","Tìm lỗi trong RAG","Agent và quyền gọi tool","OCR và VLM fallback","P95 và hàng đợi GPU","Bảo vệ quyết định kỹ thuật"],"glossary":[],"timeline":[],"cheat_sheet":"","takeaways":[],"learning_path":{},"citations":[],"quiz_questions":[{"question":"Lần chạy mới có validation loss lần lượt là 0,71 · 0,48 · 0,51 · 0,59. Bạn giữ checkpoint nào?","answer":"Epoch 2 vì validation loss thấp nhất","explanation":"Epoch 2 đạt 0,48. Epoch 3 là lúc quan sát thấy dấu hiệu xấu đi. Nếu cả hai loss đều cao, hãy kiểm tra xem model có học chưa đủ hoặc quá đơn giản (underfitting).","difficulty":"medium","type":"multiple_choice","options":["Epoch 4 vì đã học lâu nhất","Epoch 2 vì validation loss thấp nhất","Epoch 3 vì loss bắt đầu tăng"]},{"question":"Bạn thử 20 ngưỡng trên test rồi báo cáo kết quả tốt nhất. Điều gì đáng lo?","answer":"Test đã tham gia chọn ngưỡng","explanation":"Chọn theo test khiến kết quả dễ lạc quan. Hãy dùng validation để chọn và dành một tập mới, độc lập cho lần đo cuối.","difficulty":"medium","type":"multiple_choice","options":["Test đã tham gia chọn ngưỡng","Test luôn phải lớn hơn train","Cần tăng số ngưỡng lên 100"]},{"question":"Cách chuẩn hóa nào giữ test độc lập?","answer":"Fit trên train, transform các tập bằng cùng scaler","explanation":"Fit trên test làm lộ phân phối của tập đánh giá. Cách an toàn là đóng gói tiền xử lý trong pipeline và fit lại theo từng fold train.","difficulty":"medium","type":"multiple_choice","options":["Fit trên toàn bộ dữ liệu trước khi chia","Fit riêng trên test","Fit trên train, transform các tập bằng cùng scaler"]},{"question":"Bạn có thể kết luận gì khi chỉ 60 người phản hồi?","answer":"Lỗi giảm trên 60 ca đã đối chiếu","explanation":"Cần báo cáo độ phủ 60% và xem xét selection bias. Có thể lấy mẫu kiểm tra độc lập nhóm không phản hồi trước khi suy rộng.","difficulty":"medium","type":"multiple_choice","options":["Lỗi toàn bộ tập giảm 25%","Lỗi giảm trên 60 ca đã đối chiếu","40 ca còn lại đều hợp lệ"]},{"question":"Có 40 ca thật, 20 cảnh báo và 10 cảnh báo đúng. Precision bằng bao nhiêu?","answer":"50%","explanation":"Trong 20 cảnh báo có 10 ca đúng. 10/40 là Recall. Nếu không có cảnh báo, Precision có mẫu số bằng 0 và cần nêu quy ước báo cáo.","difficulty":"medium","type":"multiple_choice","options":["50%","25%","75%"]},{"question":"Với cùng đơn giá, hạ ngưỡng tránh 2 ca bỏ sót nhưng thêm 75 báo nhầm. Chi phí thay đổi thế nào?","answer":"Giảm 250 nghìn","explanation":"Tiết kiệm 1 triệu và chi thêm 750 nghìn. Trong thực tế cần kiểm tra giả định về chi phí và năng lực xử lý cảnh báo.","difficulty":"medium","type":"multiple_choice","options":["Tăng 250 nghìn","Không đổi","Giảm 250 nghìn"]},{"question":"Đầu vào có ID lần lượt là B, A, B, C. Kết quả cần giữ thứ tự lần đầu là gì?","answer":"B, A, C","explanation":"Thứ tự đầu ra do list result giữ. Không dựa vào thứ tự duyệt set.","difficulty":"medium","type":"multiple_choice","options":["A, B, C","B, A, C","B, C, A"]},{"question":"Test nào phát hiện lỗi ghi đè giá trị khi ID lặp?","answer":"Hai bản ghi cùng ID nhưng khác số tiền, kiểm tra số tiền được giữ","explanation":"Cả hai phiên bản có thể trả cùng số phần tử. Cần kiểm tra nội dung. Dùng git diff để đọc thay đổi trước khi chấp nhận.","difficulty":"medium","type":"multiple_choice","options":["Hai bản ghi cùng ID nhưng khác số tiền, kiểm tra số tiền được giữ","Chỉ kiểm tra độ dài danh sách sau lọc","Tất cả ID khác nhau"]},{"question":"Muốn khảo sát cách BERT phân biệt nghĩa của cùng token, nên so sánh gì?","answer":"Hidden state của token sau các lớp xử lý ngữ cảnh","explanation":"Cùng ID vẫn có thể tạo ra hidden state khác nhau theo câu. Không nên đồng nhất ID hay vector tra cứu ban đầu với đầu ra của encoder.","difficulty":"medium","type":"multiple_choice","options":["Số lượng câu","Chỉ ID của token","Hidden state của token sau các lớp xử lý ngữ cảnh"]},{"question":"Ở vị trí B của decoder causal, token nào bị che?","answer":"C và D","explanation":"C và D nằm ở tương lai so với B. Padding mask lại dùng để bỏ qua vị trí đệm.","difficulty":"medium","type":"multiple_choice","options":["A","C và D","A và B"]},{"question":"Batch gồm 8 câu, mỗi câu dài 20 token sau padding, phân loại câu vào 2 lớp. Logits có shape nào?","answer":"[8, 2]","explanation":"Mỗi câu tạo ra hai điểm. Bài toán phân loại từng token sẽ có thêm chiều độ dài chuỗi.","difficulty":"medium","type":"multiple_choice","options":["[8, 2]","[8, 20]","[20, 2]"]},{"question":"Đoạn đúng đã có trong prompt nhưng câu trả lời lại sai số tiền. Bước đầu nên kiểm tra gì?","answer":"Đối chiếu câu trả lời với đoạn nguồn và các chỉ dẫn trong prompt","explanation":"Khi bằng chứng đã đến model, xem lỗi đọc hiểu, chỉ dẫn mâu thuẫn và trích dẫn trước khi thay retrieval.","difficulty":"medium","type":"multiple_choice","options":["Tăng kích thước index","Mua thêm GPU","Đối chiếu câu trả lời với đoạn nguồn và các chỉ dẫn trong prompt"]},{"question":"Agent nhận hai giao dịch cùng số tiền, cùng ngày. Bước hợp lý nhất là gì?","answer":"Hỏi thêm thời điểm để xác định giao dịch","explanation":"Hỏi đúng một thông tin còn thiếu giúp tránh suy diễn. Quyền truy cập phải được kiểm tra trong dịch vụ.","difficulty":"medium","type":"multiple_choice","options":["Mở ticket cho cả hai","Hỏi thêm thời điểm để xác định giao dịch","Tự chọn giao dịch mới nhất"]},{"question":"Chỉ tiêu nào trực tiếp đo việc đọc đúng tổng tiền?","answer":"Tỷ lệ khớp chính xác trường tổng tiền đã chuẩn hóa với nhãn chuẩn","explanation":"Chuẩn hóa dấu phân cách và đơn vị trước khi so sánh. Đo chi phí và độ trễ fallback riêng.","difficulty":"medium","type":"multiple_choice","options":["Tỷ lệ khớp chính xác trường tổng tiền đã chuẩn hóa với nhãn chuẩn","Độ dài văn bản","Confidence trung bình toàn ảnh"]},{"question":"Thời gian chạy model không đổi nhưng thời gian chờ tăng mạnh. Nên kiểm tra gì trước?","answer":"Tốc độ yêu cầu đến so với công suất xử lý","explanation":"Nếu tốc độ đến vượt tốc độ phục vụ trong thời gian dài, hàng đợi tăng. Batching có thể tăng throughput nhưng cũng có thể tăng thời gian chờ.","difficulty":"medium","type":"multiple_choice","options":["Kích thước vocabulary","Điểm F1","Tốc độ yêu cầu đến so với công suất xử lý"]},{"question":"Khi chưa đo tác động, câu nào phù hợp nhất?","answer":"Mình kỳ vọng giảm lỗi và sẽ đo trên mẫu đối chiếu độc lập","explanation":"Nêu giả thuyết và cách bác bỏ nó. Có thể bổ sung rủi ro người phản hồi khác người không phản hồi.","difficulty":"medium","type":"multiple_choice","options":["Giải pháp chắc chắn giảm lỗi","Mình kỳ vọng giảm lỗi và sẽ đo trên mẫu đối chiếu độc lập","Tăng số lần hỏi luôn có lợi"]}],"flashcards":[{"front":"Train loss giảm còn validation loss tăng liên tục. Bạn kiểm tra gì?","back":"Nghi ngờ overfitting. Xem đường cong nhiều epoch, kiểm tra cách chia dữ liệu và chọn checkpoint theo metric validation đã định trước.","tags":["ML \u0026 dữ liệu"]},{"front":"Khi nào cần chia theo thời gian?","back":"Khi mô phỏng việc học từ quá khứ để dự đoán tương lai. Tôn trọng thời điểm có dữ liệu và nhãn.","tags":["ML \u0026 dữ liệu"]},{"front":"Vì sao phản hồi ngày hôm sau có thể là label?","back":"Nó mô tả kết quả cần dự đoán. Không đưa vào feature của ngày hôm trước và chỉ train khi nhãn đã sẵn sàng.","tags":["ML \u0026 dữ liệu"]},{"front":"Khi chưa đủ bằng chứng về giao dịch, xử lý nhãn thế nào?","back":"Giữ tín hiệu gốc, đánh dấu chưa xác minh và tách khỏi tập yêu cầu nhãn đã xác thực.","tags":["ML \u0026 dữ liệu"]},{"front":"Model luôn dự đoán bình thường khi chỉ 1% ca là fraud. Vì sao Accuracy dễ gây nhầm?","back":"Accuracy đạt 99% nhưng Recall lớp fraud bằng 0. Kiểm tra confusion matrix và chi phí từng loại lỗi.","tags":["ML \u0026 dữ liệu"]},{"front":"Khi hạ ngưỡng, Precision có thể tăng không?","back":"Có, nếu tỷ lệ dương tính thật trong nhóm cảnh báo thêm cao hơn Precision ban đầu.","tags":["ML \u0026 dữ liệu"]},{"front":"Khi cần lấy cả bản ghi theo ID, chọn gì?","back":"Dùng dict ánh xạ ID tới bản ghi. Nếu chỉ cần kiểm tra từng gặp ID hay chưa, set là đủ.","tags":["Python thực hành"]},{"front":"Làm gì trước khi yêu cầu agent sửa lỗi?","back":"Tạo ví dụ tái hiện nhỏ nhất, xác định đầu ra mong đợi, ghi test thất bại rồi mới sửa.","tags":["Python thực hành"]},{"front":"Tại sao hai câu có cùng token nhưng vector BERT có thể khác?","back":"Self-attention tổng hợp thông tin của các token liên quan trong mỗi ngữ cảnh.","tags":["NLP \u0026 Transformer"]},{"front":"Vì sao train Transformer có thể song song mà sinh văn bản vẫn tuần tự?","back":"Khi train đã có cả chuỗi và mask chặn tương lai. Khi sinh tự hồi quy, token tiếp theo phụ thuộc kết quả vừa sinh.","tags":["NLP \u0026 Transformer"]},{"front":"Có nên gọi softmax trước CrossEntropyLoss khi dùng logits PyTorch?","back":"Không cần. Hàm đã tính log-softmax trong quá trình tính loss.","tags":["NLP \u0026 Transformer"]},{"front":"Reranker có thể cứu một đoạn chưa lọt vào tập ứng viên không?","back":"Không. Nó chỉ sắp xếp lại tập được cung cấp.","tags":["Hệ thống AI"]},{"front":"Vì sao không chỉ dựa vào tool description?","back":"Model có thể chọn sai. Dịch vụ cần kiểm tra quyền, schema và quy tắc thực thi.","tags":["Hệ thống AI"]},{"front":"Khi nào đáng dùng VLM sau OCR?","back":"Khi trên nhóm ca thực sự được chuyển tiếp, lợi ích về chất lượng đủ bù chi phí và độ trễ tăng thêm.","tags":["Hệ thống AI"]},{"front":"Có thể cộng P95 từng bước để suy ra P95 toàn hệ thống không?","back":"Không nói chung. Đo tổng thời gian của từng request rồi tính phân vị trên các tổng đó.","tags":["Hệ thống AI"]},{"front":"Hãy kể một quyết định thật trong 60 giây. Bạn đã tự làm gì và còn thiếu bằng chứng nào?","back":"Tự đối chiếu bốn ý gồm vai trò, lựa chọn thay thế, bằng chứng đã có và giới hạn. Đừng gán kết quả giả định cho dự án.","tags":["Phỏng vấn"]}],"practice_exercises":[],"metadata":{"lessons":[{"group":"ML \u0026 dữ liệu","title":"Overfitting và chọn checkpoint","body":"Model có thể học thuộc cả nhiễu trong dữ liệu train. Khi đó, nó làm tốt hơn trên dữ liệu đã học nhưng kém đi trên dữ liệu mới. Hiện tượng này gọi là **overfitting**. Train loss đo lỗi trên dữ liệu đã học, validation loss đo lỗi trên tập dùng để chọn model. Loss càng thấp càng tốt. Mỗi lượt học qua tập train gọi là một epoch.","example":"Sau mỗi lượt, ta lưu một bản model gọi là checkpoint. Nếu mục tiêu là giảm validation loss, hãy giữ checkpoint có giá trị này thấp nhất.\nỞ epoch 3, validation loss chạm 0,42. Từ epoch 4, train loss tiếp tục giảm trong khi validation loss tăng. Ta có thể dừng sau vài lượt không cải thiện và khôi phục epoch 3. Đó là early stopping."},{"group":"ML \u0026 dữ liệu","title":"Chia dữ liệu theo thời gian","body":"**Train** dùng để học tham số. **Validation** dùng để chọn cấu hình, checkpoint và ngưỡng. **Test** dành cho lần đánh giá cuối sau khi chốt các lựa chọn.","example":"Để dự đoán giao dịch tương lai, train trên tháng 1–8, chọn ngưỡng trên tháng 9–10 và test trên tháng 11–12. Chia ngẫu nhiên có thể khiến model học từ tương lai. Nếu nhãn đến sau 7 ngày, chỉ dùng nhãn đã có ở mốc huấn luyện."},{"group":"ML \u0026 dữ liệu","title":"Data leakage","body":"Leakage xảy ra khi quy trình học dùng thông tin lẽ ra chưa có ở thời điểm dự đoán hoặc thông tin từ tập đánh giá. **Feature** phải có tại thời điểm dự đoán. Nhãn có thể đến sau.","example":"Dự đoán lúc 10 giờ. Số khiếu nại phát sinh chiều hôm đó có thể giúp xác minh kết quả, nhưng không được đưa vào feature lúc 10 giờ. Với scaler, học mean và độ lệch chuẩn từ train rồi dùng chúng để biến đổi validation và test."},{"group":"ML \u0026 dữ liệu","title":"Nhãn yếu và thiên lệch","body":"Phản hồi nhất quán chưa đủ chứng minh nhãn đúng. Validation schema kiểm tra hình thức. Để đo sai nhãn, cần một nguồn đối chiếu độc lập và quy tắc xử lý trường hợp chưa rõ.","example":"Trong 100 hồ sơ, 60 người trả lời. So sánh trước và sau trên cùng 60 ca đã xác minh. Nếu lỗi giảm từ 12 xuống 9 thì tỷ lệ lỗi giảm từ 20% xuống 15%, tức 5 điểm phần trăm hoặc 25% tương đối. Người không trả lời có thể khác nhóm trả lời."},{"group":"ML \u0026 dữ liệu","title":"Precision, Recall và F1","body":"Precision hỏi trong số cảnh báo có bao nhiêu ca đúng. Recall hỏi trong số ca thật có bao nhiêu ca bị phát hiện. **Mẫu số** là điểm khác biệt.","example":"Trong 100 ca thật, model tìm được 80 và báo nhầm 70. Precision = 80/150 ≈ 53%, Recall = 80/100 = 80%. F1 = 2TP/(2TP + FP + FN) = 64%. Trung bình điều hòa kéo điểm về gần metric thấp hơn."},{"group":"ML \u0026 dữ liệu","title":"Ngưỡng và chi phí","body":"Giảm ngưỡng trên cùng bộ điểm giữ nguyên hoặc tăng Recall. Precision phụ thuộc tỷ lệ ca thật trong nhóm cảnh báo mới. Khi hai loại sai lầm có chi phí khác nhau, F1 không thể hiện trực tiếp chi phí đó.","example":"Giả sử bỏ sót một ca tốn 500 nghìn, báo nhầm một ca tốn 10 nghìn. Tránh một ca bỏ sót đủ bù 50 báo nhầm. Nếu phát sinh 60 báo nhầm, chi phí tăng 100 nghìn. Chọn ngưỡng trên validation rồi đánh giá trên test độc lập."},{"group":"Python thực hành","title":"List, set và dict","body":"Dùng list để giữ thứ tự kết quả, set để kiểm tra một ID đã xuất hiện chưa, dict để ánh xạ ID tới dữ liệu. Kiểm tra membership với list có thể duyệt hết danh sách. Với set, thời gian trung bình là O(1) cho khóa đơn giản.","example":"Cần giữ giao dịch đầu tiên của mỗi ID. Duyệt theo thứ tự, thêm ID mới vào seen và đưa giao dịch tương ứng vào result. Với n ID khác nhau, thời gian trung bình giảm từ O(n²) xuống O(n), đổi lại cần bộ nhớ cho set."},{"group":"Python thực hành","title":"Đọc diff và tìm lỗi","body":"Trước khi đọc code do AI viết, mô tả điều luôn phải đúng. Thử một ví dụ khiến hai cách triển khai trả về kết quả khác nhau. Đây là cách tìm lỗi logic dù chương trình vẫn chạy.","example":"Yêu cầu giữ bản ghi đầu tiên. Một thay đổi dùng rows_by_id[id] = row ở mỗi lượt. Với hai bản ghi cùng ID có số tiền 10 và 20, bản ghi sau ghi đè bản đầu. Chỉ gán khi khóa chưa có. Sau khi sửa, chạy lại test ca trùng và ca rỗng."},{"group":"NLP \u0026 Transformer","title":"Embedding theo ngữ cảnh","body":"Word2Vec gán một vector cố định cho mỗi mục từ trong từ vựng. BERT cập nhật biểu diễn của từng token thông qua các lớp attention và ngữ cảnh của câu.","example":"‘Tôi đá bóng’ và ‘Tôi mua đá lạnh’ đều chứa ‘đá’. Giả sử cùng một token, vector tra cứu Word2Vec giống nhau. Biểu diễn ở lớp cuối của BERT thường khác vì các từ xung quanh khác nhau."},{"group":"NLP \u0026 Transformer","title":"Self-attention và mask","body":"Mỗi token tạo một query để tìm thông tin, một key để token khác đối chiếu và một value chứa nội dung được tổng hợp. Attention biến độ phù hợp giữa query và key thành trọng số cho các value.","example":"Trong chuỗi A B C D, causal mask chỉ cho C nhìn A, B và C. Encoder hai chiều như BERT có thể nhìn cả D. Khi huấn luyện dự đoán token tiếp theo, causal mask tránh để lộ đáp án. Self-attention tạo đường liên hệ trực tiếp giữa các vị trí xa nhưng vẫn có giới hạn ngữ cảnh."},{"group":"NLP \u0026 Transformer","title":"Từ tensor đến loss","body":"Tensor là mảng nhiều chiều. Với phân loại một nhãn trên mỗi câu, logits là điểm thô có dạng [số câu, số lớp]. Softmax biến điểm thành phân phối xác suất. CrossEntropyLoss của PyTorch nhận logits trực tiếp.","example":"Một batch có 4 câu, mỗi câu được đệm thành 12 token, 3 lớp. input_ids và attention_mask có dạng [4,12]. Mô hình phân loại câu trả logits [4,3], nhãn chỉ số lớp có dạng [4]. Loss tăng nếu model gán xác suất thấp cho lớp đúng."},{"group":"Hệ thống AI","title":"Tìm lỗi trong RAG","body":"Tách ba bước kiểm tra. Tài liệu đã được index đúng chưa? Retrieval có lấy đúng đoạn vào tập ứng viên không? Model có dùng đúng đoạn đã nhận không?","example":"Đoạn đúng đứng thứ 18 trong top 50 nhưng chỉ top 5 đi vào prompt. Có thể thử reranker trên 50 ứng viên. Nếu đoạn đúng vắng khỏi top 50, kiểm tra bộ lọc, nội dung chunk và index trước."},{"group":"Hệ thống AI","title":"Agent và quyền gọi tool","body":"Mô tả tool giúp model chọn thao tác. Backend vẫn phải xác thực quyền và kiểm tra tham số. Trước hành động có tác động, cần xác định đúng đối tượng và yêu cầu của người dùng.","example":"Khi có hai giao dịch cùng ngày, hỏi thêm một chi tiết để phân biệt. Chỉ tra cứu giao dịch thuộc người dùng đã xác thực. Nếu tạo ticket bị timeout, kiểm tra trạng thái bằng mã yêu cầu trước khi thử lại để tránh tạo trùng."},{"group":"Hệ thống AI","title":"OCR và VLM fallback","body":"OCR chuyển hình ảnh thành chữ. Bước trích xuất ánh xạ chữ vào các trường. Confidence của model có thể sai lệch. Cần đối chiếu với dữ liệu đã gán nhãn theo từng trường.","example":"Trên hóa đơn giả, OCR nhận đúng tên cửa hàng nhưng đọc thiếu một chữ số ở tổng tiền. Đối chiếu tổng với các dòng và khoản điều chỉnh. Chuyển ca đáng ngờ sang VLM hoặc người duyệt. So sánh trên cùng tập khó trước khi triển khai."},{"group":"Hệ thống AI","title":"P95 và hàng đợi GPU","body":"Latency là thời gian chờ kết quả một yêu cầu. Throughput là lượng công việc hoàn tất mỗi giây. P95 là mốc mà khoảng 95% yêu cầu hoàn tất trong thời gian đó hoặc nhanh hơn.","example":"Khi tải tăng, một yêu cầu mất 15 giây gồm 12 giây chờ và 3 giây chạy model. Đo thời gian từng bước trên từng request. GPU bận 98% chỉ là một tín hiệu. Thử tăng số replica hoặc thay đổi batching rồi đo lại dưới cùng mức tải."},{"group":"Phỏng vấn","title":"Bảo vệ quyết định kỹ thuật","body":"Một câu trả lời có sức thuyết phục nêu được vấn đề, trách nhiệm cá nhân, lựa chọn đã cân nhắc, bằng chứng và giới hạn. Tách rõ điều đã triển khai với điều mới dự định thử.","example":"Ví dụ giả định về phản hồi khách hàng. Hỏi lại có thể giúp sửa báo nhầm. Để kiểm chứng, đối chiếu nhãn trước và sau trên cùng mẫu có bằng chứng độc lập, rồi so sánh hai model trên test cố định. Nếu chưa chạy, hãy nói rõ đây là thiết kế đánh giá."}]}}
+  </script>
+  <script>
+    "use strict";
+    const $ = (s) => document.querySelector(s),
+      pack = JSON.parse($("#pack-data").textContent),
+      L = pack.metadata.lessons,
+      key = "applied-ai.vi.1",
+      out = $("article"),
+      intervals = [1, 3, 7, 14],
+      day = () => Math.floor((Date.now() + 25200000) / 86400000),
+      date = (d) =>
+        new Date(d * 86400000).toLocaleDateString("vi-VN", { timeZone: "UTC" }),
+      fmt = (x) => x.toFixed(2).replace(".", ","),
+      num = (n) => String(n).padStart(2, "0");
+    let state = { i: 0, done: {} },
+      mode = "learn",
+      step = 0,
+      epoch = 2;
+    const warn = () =>
+      ($("#warning").textContent =
+        "Không lưu được vào trình duyệt. Hãy xuất tiến độ trước khi đóng.");
+    try {
+      state = JSON.parse(localStorage.getItem(key)) || state;
+    } catch {
+      warn();
+    }
+    function save() {
+      try {
+        localStorage.setItem(key, JSON.stringify(state));
+      } catch {
+        warn();
+      }
+    }
+    function due() {
+      return Object.keys(state.done)
+        .filter((k) => state.done[k].due !== null && state.done[k].due <= day())
+        .sort((a, b) => state.done[a].due - state.done[b].due);
+    }
+    function start(i) {
+      state.i = i;
+      step = 0;
+      mode = "learn";
+      $("aside").classList.remove("open");
+      save();
+      render();
+    }
+    function chromeUI() {
+      const n = Object.keys(state.done).length;
+      $("#count").textContent = n + " / " + L.length;
+      $("#meter").max = L.length;
+      $("#meter").value = n;
+      $("#review").textContent =
+        "Ôn tập" + (due().length ? " · " + due().length : "");
+      for (let id of ["learn", "review", "data"])
+        $("#" + id).className = id === mode ? "active" : "";
+      $("nav").innerHTML = L.map(
+        (a, i) =>
+          (i && a.group === L[i - 1].group ? "" : "<h3>" + a.group + "</h3>") +
+          '<button class="' +
+          (state.i === i ? "active" : "") +
+          '" onclick="start(' +
+          i +
+          ')"><span>' +
+          (state.done[i] ? "✓" : num(i + 1)) +
+          "</span>" +
+          a.title +
+          "</button>",
+      ).join("");
+    }
+    function chart() {
+      const train = [0.8, 0.55, 0.35, 0.2, 0.1, 0.03],
+        val = [0.85, 0.6, 0.42, 0.48, 0.65, 0.9],
+        x = (i) => 50 + i * 114,
+        y = (v) => 185 - 166 * v;
+      const curve = (a, c) =>
+        '<polyline fill="none" stroke="' +
+        c +
+        '" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" points="' +
+        a.map((v, i) => x(i) + "," + y(v)).join(" ") +
+        '"/>' +
+        a
+          .map(
+            (v, i) =>
+              '<circle cx="' +
+              x(i) +
+              '" cy="' +
+              y(v) +
+              '" r="' +
+              (epoch === i ? 7 : 5) +
+              '" stroke="white" stroke-width="2" fill="' +
+              c +
+              '"/>',
+          )
+          .join("");
+      $("#plot").innerHTML =
+        '<div class="row"><strong>Loss qua 6 epoch</strong><div class="legend"><b style="color:#09826b">Train</b><b style="color:#c45625">Validation</b></div></div>' +
+        '<svg class="chart" viewBox="0 0 660 220" role="img" aria-label="Validation loss thấp nhất tại epoch 3, sau đó tăng dần"><g fill="#657987" font-size="15">' +
+        [0, 0.25, 0.5, 0.75, 1]
+          .map(
+            (v) =>
+              '<text x="0" y="' +
+              (y(v) + 5) +
+              '">' +
+              fmt(v) +
+              '</text><path d="M50 ' +
+              y(v) +
+              'h580" stroke="#e4eaed"/>',
+          )
+          .join("") +
+        '<rect x="' +
+        (x(epoch) - 19) +
+        '" y="5" width="38" height="185" rx="10" fill="#e6f4ee"/>' +
+        curve(train, "#09826b") +
+        curve(val, "#d46534") +
+        train
+          .map(
+            (_, i) =>
+              '<text x="' +
+              x(i) +
+              '" y="212" text-anchor="middle">' +
+              (i + 1) +
+              "</text>",
+          )
+          .join("") +
+        "</g></svg>" +
+        '<div id="epochs"><small>Chọn epoch</small>' +
+        train
+          .map(
+            (_, i) =>
+              '<button class="' +
+              (epoch === i ? "active" : "") +
+              '" onclick="epoch=' +
+              i +
+              ';chart()">' +
+              (i + 1) +
+              "</button>",
+          )
+          .join("") +
+        '</div><div class="hint" aria-live="polite"><b>Train ' +
+        fmt(train[epoch]) +
+        " · Validation " +
+        fmt(val[epoch]) +
+        "</b> &nbsp; " +
+        (epoch === 2
+          ? "Validation loss thấp nhất. Giữ checkpoint này."
+          : epoch < 2
+            ? "Cả hai đường loss còn có thể giảm."
+            : "Train loss giảm nhưng validation loss tăng so với epoch 3.") +
+        "</div>";
+    }
+    function render() {
+      chromeUI();
+      scrollTo(0, 0);
+      if (mode === "review") return review();
+      if (mode === "data") return data();
+      const i = state.i,
+        a = L[i],
+        q = pack.quiz_questions[i];
+      out.innerHTML =
+        '<div class="row"><span class="tag">' +
+        a.group +
+        " &nbsp; / &nbsp; Bài " +
+        num(i + 1) +
+        "</span><small>" +
+        (step ? "2 / 2 · Thực hành" : "1 / 2 · Lý thuyết") +
+        "</small></div><h1>" +
+        a.title +
+        "</h1>";
+      if (!step) {
+        out.innerHTML +=
+          "<p>" +
+          a.body.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") +
+          "</p>" +
+          (i === 0 ? '<section class="card" id="plot"></section>' : "") +
+          '<section class="card"><div class="tag">Ví dụ mẫu</div>' +
+          a.example
+            .split("\n")
+            .map((t) => "<p>" + t + "</p>")
+            .join("") +
+          (i === 6
+            ? '<pre>seen = set()\nresult = []\nfor row in rows:\n    if row["id"] not in seen:\n        seen.add(row["id"])\n        result.append(row)</pre>'
+            : "") +
+          '</section><div class="bar"><small>Thử giải thích lại bằng lời của bạn.</small><button class="primary" onclick="step=1;render()">Làm bài tập →</button></div>';
+        if (i === 0) chart();
+      } else {
+        out.innerHTML +=
+          '<section class="card"><label>Chọn một đáp án</label><h2>' +
+          q.question +
+          "</h2>" +
+          q.options
+            .map(
+              (o, j) =>
+                '<button class="opt" onclick="check(this,' +
+                j +
+                ')"><b>' +
+                "ABC"[j] +
+                "</b>" +
+                o +
+                "</button>",
+            )
+            .join("") +
+          '<div id="feedback" aria-live="polite"></div></section><div class="bar"><button onclick="step=0;render()">← Xem lại bài</button><div id="next"></div></div>';
+      }
+    }
+    function check(btn, j) {
+      const i = state.i,
+        q = pack.quiz_questions[i],
+        ok = q.options[j] === q.answer;
+      btn.classList.add(ok ? "active" : "bad");
+      $("#feedback").innerHTML = ok
+        ? '<div class="hint"><b>Chính xác.</b> ' + q.explanation + "</div>"
+        : '<div class="hint bad">Chưa đúng. Hãy đối chiếu với ví dụ mẫu rồi thử lại.</div>';
+      if (!ok) return;
+      document.querySelectorAll(".opt").forEach((el) => (el.disabled = true));
+      if (!state.done[i]) state.done[i] = { level: 0, due: day() + 1 };
+      save();
+      chromeUI();
+      let next = L.findIndex((_, k) => k > i && !state.done[k]);
+      if (next === -1) next = L.findIndex((_, k) => !state.done[k]);
+      $("#next").innerHTML =
+        next === -1
+          ? '<button class="primary" onclick="openTab(\'review\')">Ôn tập →</button>'
+          : '<button class="primary" onclick="start(' +
+            next +
+            ')">Bài tiếp theo →</button>';
+    }
+    function review() {
+      const k = due()[0],
+        future = Object.values(state.done)
+          .filter((r) => r.due !== null)
+          .map((r) => r.due);
+      out.innerHTML =
+        '<span class="tag">Ghi nhớ chủ động</span><h1>Ôn tập</h1>';
+      if (k === undefined) {
+        out.innerHTML +=
+          "<p>Không có thẻ đến hạn. " +
+          (future.length
+            ? "Lần ôn tiếp theo vào " + date(Math.min(...future)) + "."
+            : "") +
+          '</p><button class="primary" onclick="openTab(\'learn\')">Quay lại bài học</button>';
+        return;
+      }
+      const c = pack.flashcards[k];
+      out.innerHTML +=
+        '<section class="card"><label>' +
+        due().length +
+        " thẻ đến hạn</label><h2>" +
+        c.front +
+        '</h2><p>Tự trả lời trước khi lật thẻ.</p><button id="show">Xem gợi ý trả lời</button><div hidden id="back"><div class="hint">' +
+        c.back +
+        '</div><div class="bar"><button onclick="rate(' +
+        k +
+        ',false)">Ôn lại ngày mai</button><button class="primary" onclick="rate(' +
+        k +
+        ',true)">Đã tự nhớ được</button></div></div></section>';
+      $("#show").onclick = () => {
+        $("#back").hidden = false;
+        $("#show").hidden = true;
+      };
+    }
+    function rate(k, ok) {
+      const r = state.done[k],
+        old = r.level;
+      r.level = ok ? old + 1 : 0;
+      r.due =
+        r.level === 4
+          ? null
+          : day() + (ok ? intervals[r.level] - intervals[old] : 1);
+      save();
+      render();
+    }
+    function data() {
+      out.innerHTML =
+        '<span class="tag">Trên thiết bị này</span><h1>Tiến độ học</h1><p>Trả lời đúng mở thẻ ôn sau 1, 3, 7 và 14 ngày. Nếu quên, thẻ quay lại vào ngày mai. Mốc hoàn thành bài và khả năng nhớ lâu được theo dõi riêng.</p><section class="card">' +
+        L.map((a, i) => {
+          const r = state.done[i];
+          return (
+            '<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><strong>' +
+            a.title +
+            "</strong><small>" +
+            (r
+              ? r.due === null
+                ? "Đã ôn 4 lần"
+                : "Ôn " + date(r.due)
+              : "Chưa làm đúng") +
+            "</small></div>"
+          );
+        }).join("") +
+        '</section><p>Tiến độ được lưu ở trình duyệt này. Hãy xuất bản sao khi chuyển máy hoặc đổi nơi lưu file.</p><div class="bar"><button class="primary" id="export">Xuất tiến độ</button><button id="restore">Nhập bản sao</button><input id="file" type="file" accept=".json" hidden></div><p id="status"></p>';
+      $("#export").onclick = () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify({ course: key, ...state })], {
+            type: "application/json",
+          }),
+        );
+        a.download = "applied-ai-progress.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      $("#restore").onclick = () => $("#file").click();
+      $("#file").onchange = async (e) => {
+        try {
+          const { course, i, done } = JSON.parse(
+            await e.target.files[0].text(),
+          );
+          if (
+            course !== key ||
+            !Number.isInteger(i) ||
+            !L[i] ||
+            !done ||
+            typeof done !== "object" ||
+            Array.isArray(done) ||
+            !Object.entries(done).every(
+              ([k, r]) =>
+                String(+k) === k &&
+                L[k] &&
+                Number.isInteger(r.level) &&
+                r.level >= 0 &&
+                r.level <= 4 &&
+                (r.level === 4
+                  ? r.due === null
+                  : Number.isInteger(r.due) && r.due > 0 && r.due < 100000),
+            )
+          )
+            throw Error();
+          if (confirm("Thay tiến độ hiện tại bằng dữ liệu trong bản sao?")) {
+            state = { i, done };
+            step = 0;
+            save();
+            render();
+          }
+        } catch {
+          $("#status").textContent =
+            "Bản sao không hợp lệ. Tiến độ hiện tại được giữ nguyên.";
+        }
+      };
+    }
+    function openTab(id) {
+      mode = id;
+      render();
+    }
+    for (const id of ["learn", "review", "data"])
+      $("#" + id).onclick = () => openTab(id);
+    $("#menu").onclick = () => $("aside").classList.add("open");
+    $("#close").onclick = () => $("aside").classList.remove("open");
+    document.onkeydown = (e) => {
+      if (e.key === "Escape") $("aside").classList.remove("open");
+    };
+    render();
+  </script>
+</html>
