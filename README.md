@@ -1,3 +1,18 @@
+# Applied AI Lab · Học AI ứng dụng bằng tiếng Việt
+
+**[Tải bản học offline](https://raw.githubusercontent.com/tuantruong1607/applied-ai-lab/main/course/index.html)** · Lưu file HTML rồi mở bằng trình duyệt. Nếu thấy mã nguồn, dùng Ctrl+S để lưu. Không cần API key hay máy chủ.
+
+16 bài ngắn về ML, Python, Transformer, đánh giá và vận hành AI. Bắt đầu với biểu đồ loss, thử chọn epoch rồi trả lời một câu hỏi mới. Mỗi bài có ví dụ trước phần thực hành. Tất cả số liệu đều là giả định.
+
+- Ôn tập theo mốc 1, 3, 7, 14 ngày nếu nhớ đúng và ôn lại hôm sau nếu quên. Lịch tính theo giờ Việt Nam khi mở ứng dụng.
+- Dữ liệu học chỉ nằm trong trình duyệt. Dùng **Tiến độ → Xuất tiến độ** trước khi chuyển trình duyệt, thay đổi đường dẫn hoặc xóa dữ liệu. Trình duyệt có thể giới hạn lưu trữ file cục bộ.
+- Mã nguồn khóa học ở [course](course). Chỉnh [lessons.json](course/lessons.json), chạy `python3 -m course.build` tại thư mục gốc để tạo lại `course/index.html`. Mỗi dòng dữ liệu gồm nhóm, tên, nội dung, ví dụ, câu hỏi, 3 lựa chọn, chỉ số đúng từ 0, giải thích, mặt trước và mặt sau thẻ.
+- Fork từ [Skill-Anything](https://github.com/SYuan03/Skill-Anything), sử dụng SkillPack, QuizQuestion, Flashcard và WebExporter với giao diện riêng. [MIT](LICENSE).
+
+---
+
+## Tài liệu dự án gốc
+
 <p align="center">
   <img src="assets/banner.svg" alt="Skill-Anything — Any Source to Study Packs and Agent Skills" width="960"/>
 </p>

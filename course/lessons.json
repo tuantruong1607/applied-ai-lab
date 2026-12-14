@@ -1,0 +1,258 @@
+[
+  [
+    "ML & dữ liệu",
+    "Overfitting và chọn checkpoint",
+    "Model có thể học thuộc cả nhiễu trong dữ liệu train. Khi đó, nó làm tốt hơn trên dữ liệu đã học nhưng kém đi trên dữ liệu mới. Hiện tượng này gọi là **overfitting**. Train loss đo lỗi trên dữ liệu đã học, validation loss đo lỗi trên tập dùng để chọn model. Loss càng thấp càng tốt. Mỗi lượt học qua tập train gọi là một epoch.",
+    "Sau mỗi lượt, ta lưu một bản model gọi là checkpoint. Nếu mục tiêu là giảm validation loss, hãy giữ checkpoint có giá trị này thấp nhất.\nỞ epoch 3, validation loss chạm 0,42. Từ epoch 4, train loss tiếp tục giảm trong khi validation loss tăng. Ta có thể dừng sau vài lượt không cải thiện và khôi phục epoch 3. Đó là early stopping.",
+    "Lần chạy mới có validation loss lần lượt là 0,71 · 0,48 · 0,51 · 0,59. Bạn giữ checkpoint nào?",
+    [
+      "Epoch 4 vì đã học lâu nhất",
+      "Epoch 2 vì validation loss thấp nhất",
+      "Epoch 3 vì loss bắt đầu tăng"
+    ],
+    1,
+    "Epoch 2 đạt 0,48. Epoch 3 là lúc quan sát thấy dấu hiệu xấu đi. Nếu cả hai loss đều cao, hãy kiểm tra xem model có học chưa đủ hoặc quá đơn giản (underfitting).",
+    "Train loss giảm còn validation loss tăng liên tục. Bạn kiểm tra gì?",
+    "Nghi ngờ overfitting. Xem đường cong nhiều epoch, kiểm tra cách chia dữ liệu và chọn checkpoint theo metric validation đã định trước."
+  ],
+  [
+    "ML & dữ liệu",
+    "Chia dữ liệu theo thời gian",
+    "**Train** dùng để học tham số. **Validation** dùng để chọn cấu hình, checkpoint và ngưỡng. **Test** dành cho lần đánh giá cuối sau khi chốt các lựa chọn.",
+    "Để dự đoán giao dịch tương lai, train trên tháng 1–8, chọn ngưỡng trên tháng 9–10 và test trên tháng 11–12. Chia ngẫu nhiên có thể khiến model học từ tương lai. Nếu nhãn đến sau 7 ngày, chỉ dùng nhãn đã có ở mốc huấn luyện.",
+    "Bạn thử 20 ngưỡng trên test rồi báo cáo kết quả tốt nhất. Điều gì đáng lo?",
+    [
+      "Test đã tham gia chọn ngưỡng",
+      "Test luôn phải lớn hơn train",
+      "Cần tăng số ngưỡng lên 100"
+    ],
+    0,
+    "Chọn theo test khiến kết quả dễ lạc quan. Hãy dùng validation để chọn và dành một tập mới, độc lập cho lần đo cuối.",
+    "Khi nào cần chia theo thời gian?",
+    "Khi mô phỏng việc học từ quá khứ để dự đoán tương lai. Tôn trọng thời điểm có dữ liệu và nhãn."
+  ],
+  [
+    "ML & dữ liệu",
+    "Data leakage",
+    "Leakage xảy ra khi quy trình học dùng thông tin lẽ ra chưa có ở thời điểm dự đoán hoặc thông tin từ tập đánh giá. **Feature** phải có tại thời điểm dự đoán. Nhãn có thể đến sau.",
+    "Dự đoán lúc 10 giờ. Số khiếu nại phát sinh chiều hôm đó có thể giúp xác minh kết quả, nhưng không được đưa vào feature lúc 10 giờ. Với scaler, học mean và độ lệch chuẩn từ train rồi dùng chúng để biến đổi validation và test.",
+    "Cách chuẩn hóa nào giữ test độc lập?",
+    [
+      "Fit trên toàn bộ dữ liệu trước khi chia",
+      "Fit riêng trên test",
+      "Fit trên train, transform các tập bằng cùng scaler"
+    ],
+    2,
+    "Fit trên test làm lộ phân phối của tập đánh giá. Cách an toàn là đóng gói tiền xử lý trong pipeline và fit lại theo từng fold train.",
+    "Vì sao phản hồi ngày hôm sau có thể là label?",
+    "Nó mô tả kết quả cần dự đoán. Không đưa vào feature của ngày hôm trước và chỉ train khi nhãn đã sẵn sàng."
+  ],
+  [
+    "ML & dữ liệu",
+    "Nhãn yếu và thiên lệch",
+    "Phản hồi nhất quán chưa đủ chứng minh nhãn đúng. Validation schema kiểm tra hình thức. Để đo sai nhãn, cần một nguồn đối chiếu độc lập và quy tắc xử lý trường hợp chưa rõ.",
+    "Trong 100 hồ sơ, 60 người trả lời. So sánh trước và sau trên cùng 60 ca đã xác minh. Nếu lỗi giảm từ 12 xuống 9 thì tỷ lệ lỗi giảm từ 20% xuống 15%, tức 5 điểm phần trăm hoặc 25% tương đối. Người không trả lời có thể khác nhóm trả lời.",
+    "Bạn có thể kết luận gì khi chỉ 60 người phản hồi?",
+    [
+      "Lỗi toàn bộ tập giảm 25%",
+      "Lỗi giảm trên 60 ca đã đối chiếu",
+      "40 ca còn lại đều hợp lệ"
+    ],
+    1,
+    "Cần báo cáo độ phủ 60% và xem xét selection bias. Có thể lấy mẫu kiểm tra độc lập nhóm không phản hồi trước khi suy rộng.",
+    "Khi chưa đủ bằng chứng về giao dịch, xử lý nhãn thế nào?",
+    "Giữ tín hiệu gốc, đánh dấu chưa xác minh và tách khỏi tập yêu cầu nhãn đã xác thực."
+  ],
+  [
+    "ML & dữ liệu",
+    "Precision, Recall và F1",
+    "Precision hỏi trong số cảnh báo có bao nhiêu ca đúng. Recall hỏi trong số ca thật có bao nhiêu ca bị phát hiện. **Mẫu số** là điểm khác biệt.",
+    "Trong 100 ca thật, model tìm được 80 và báo nhầm 70. Precision = 80/150 ≈ 53%, Recall = 80/100 = 80%. F1 = 2TP/(2TP + FP + FN) = 64%. Trung bình điều hòa kéo điểm về gần metric thấp hơn.",
+    "Có 40 ca thật, 20 cảnh báo và 10 cảnh báo đúng. Precision bằng bao nhiêu?",
+    [
+      "50%",
+      "25%",
+      "75%"
+    ],
+    0,
+    "Trong 20 cảnh báo có 10 ca đúng. 10/40 là Recall. Nếu không có cảnh báo, Precision có mẫu số bằng 0 và cần nêu quy ước báo cáo.",
+    "Model luôn dự đoán bình thường khi chỉ 1% ca là fraud. Vì sao Accuracy dễ gây nhầm?",
+    "Accuracy đạt 99% nhưng Recall lớp fraud bằng 0. Kiểm tra confusion matrix và chi phí từng loại lỗi."
+  ],
+  [
+    "ML & dữ liệu",
+    "Ngưỡng và chi phí",
+    "Giảm ngưỡng trên cùng bộ điểm giữ nguyên hoặc tăng Recall. Precision phụ thuộc tỷ lệ ca thật trong nhóm cảnh báo mới. Khi hai loại sai lầm có chi phí khác nhau, F1 không thể hiện trực tiếp chi phí đó.",
+    "Giả sử bỏ sót một ca tốn 500 nghìn, báo nhầm một ca tốn 10 nghìn. Tránh một ca bỏ sót đủ bù 50 báo nhầm. Nếu phát sinh 60 báo nhầm, chi phí tăng 100 nghìn. Chọn ngưỡng trên validation rồi đánh giá trên test độc lập.",
+    "Với cùng đơn giá, hạ ngưỡng tránh 2 ca bỏ sót nhưng thêm 75 báo nhầm. Chi phí thay đổi thế nào?",
+    [
+      "Tăng 250 nghìn",
+      "Không đổi",
+      "Giảm 250 nghìn"
+    ],
+    2,
+    "Tiết kiệm 1 triệu và chi thêm 750 nghìn. Trong thực tế cần kiểm tra giả định về chi phí và năng lực xử lý cảnh báo.",
+    "Khi hạ ngưỡng, Precision có thể tăng không?",
+    "Có, nếu tỷ lệ dương tính thật trong nhóm cảnh báo thêm cao hơn Precision ban đầu."
+  ],
+  [
+    "Python thực hành",
+    "List, set và dict",
+    "Dùng list để giữ thứ tự kết quả, set để kiểm tra một ID đã xuất hiện chưa, dict để ánh xạ ID tới dữ liệu. Kiểm tra membership với list có thể duyệt hết danh sách. Với set, thời gian trung bình là O(1) cho khóa đơn giản.",
+    "Cần giữ giao dịch đầu tiên của mỗi ID. Duyệt theo thứ tự, thêm ID mới vào seen và đưa giao dịch tương ứng vào result. Với n ID khác nhau, thời gian trung bình giảm từ O(n²) xuống O(n), đổi lại cần bộ nhớ cho set.",
+    "Đầu vào có ID lần lượt là B, A, B, C. Kết quả cần giữ thứ tự lần đầu là gì?",
+    [
+      "A, B, C",
+      "B, A, C",
+      "B, C, A"
+    ],
+    1,
+    "Thứ tự đầu ra do list result giữ. Không dựa vào thứ tự duyệt set.",
+    "Khi cần lấy cả bản ghi theo ID, chọn gì?",
+    "Dùng dict ánh xạ ID tới bản ghi. Nếu chỉ cần kiểm tra từng gặp ID hay chưa, set là đủ."
+  ],
+  [
+    "Python thực hành",
+    "Đọc diff và tìm lỗi",
+    "Trước khi đọc code do AI viết, mô tả điều luôn phải đúng. Thử một ví dụ khiến hai cách triển khai trả về kết quả khác nhau. Đây là cách tìm lỗi logic dù chương trình vẫn chạy.",
+    "Yêu cầu giữ bản ghi đầu tiên. Một thay đổi dùng rows_by_id[id] = row ở mỗi lượt. Với hai bản ghi cùng ID có số tiền 10 và 20, bản ghi sau ghi đè bản đầu. Chỉ gán khi khóa chưa có. Sau khi sửa, chạy lại test ca trùng và ca rỗng.",
+    "Test nào phát hiện lỗi ghi đè giá trị khi ID lặp?",
+    [
+      "Hai bản ghi cùng ID nhưng khác số tiền, kiểm tra số tiền được giữ",
+      "Chỉ kiểm tra độ dài danh sách sau lọc",
+      "Tất cả ID khác nhau"
+    ],
+    0,
+    "Cả hai phiên bản có thể trả cùng số phần tử. Cần kiểm tra nội dung. Dùng git diff để đọc thay đổi trước khi chấp nhận.",
+    "Làm gì trước khi yêu cầu agent sửa lỗi?",
+    "Tạo ví dụ tái hiện nhỏ nhất, xác định đầu ra mong đợi, ghi test thất bại rồi mới sửa."
+  ],
+  [
+    "NLP & Transformer",
+    "Embedding theo ngữ cảnh",
+    "Word2Vec gán một vector cố định cho mỗi mục từ trong từ vựng. BERT cập nhật biểu diễn của từng token thông qua các lớp attention và ngữ cảnh của câu.",
+    "‘Tôi đá bóng’ và ‘Tôi mua đá lạnh’ đều chứa ‘đá’. Giả sử cùng một token, vector tra cứu Word2Vec giống nhau. Biểu diễn ở lớp cuối của BERT thường khác vì các từ xung quanh khác nhau.",
+    "Muốn khảo sát cách BERT phân biệt nghĩa của cùng token, nên so sánh gì?",
+    [
+      "Số lượng câu",
+      "Chỉ ID của token",
+      "Hidden state của token sau các lớp xử lý ngữ cảnh"
+    ],
+    2,
+    "Cùng ID vẫn có thể tạo ra hidden state khác nhau theo câu. Không nên đồng nhất ID hay vector tra cứu ban đầu với đầu ra của encoder.",
+    "Tại sao hai câu có cùng token nhưng vector BERT có thể khác?",
+    "Self-attention tổng hợp thông tin của các token liên quan trong mỗi ngữ cảnh."
+  ],
+  [
+    "NLP & Transformer",
+    "Self-attention và mask",
+    "Mỗi token tạo một query để tìm thông tin, một key để token khác đối chiếu và một value chứa nội dung được tổng hợp. Attention biến độ phù hợp giữa query và key thành trọng số cho các value.",
+    "Trong chuỗi A B C D, causal mask chỉ cho C nhìn A, B và C. Encoder hai chiều như BERT có thể nhìn cả D. Khi huấn luyện dự đoán token tiếp theo, causal mask tránh để lộ đáp án. Self-attention tạo đường liên hệ trực tiếp giữa các vị trí xa nhưng vẫn có giới hạn ngữ cảnh.",
+    "Ở vị trí B của decoder causal, token nào bị che?",
+    [
+      "A",
+      "C và D",
+      "A và B"
+    ],
+    1,
+    "C và D nằm ở tương lai so với B. Padding mask lại dùng để bỏ qua vị trí đệm.",
+    "Vì sao train Transformer có thể song song mà sinh văn bản vẫn tuần tự?",
+    "Khi train đã có cả chuỗi và mask chặn tương lai. Khi sinh tự hồi quy, token tiếp theo phụ thuộc kết quả vừa sinh."
+  ],
+  [
+    "NLP & Transformer",
+    "Từ tensor đến loss",
+    "Tensor là mảng nhiều chiều. Với phân loại một nhãn trên mỗi câu, logits là điểm thô có dạng [số câu, số lớp]. Softmax biến điểm thành phân phối xác suất. CrossEntropyLoss của PyTorch nhận logits trực tiếp.",
+    "Một batch có 4 câu, mỗi câu được đệm thành 12 token, 3 lớp. input_ids và attention_mask có dạng [4,12]. Mô hình phân loại câu trả logits [4,3], nhãn chỉ số lớp có dạng [4]. Loss tăng nếu model gán xác suất thấp cho lớp đúng.",
+    "Batch gồm 8 câu, mỗi câu dài 20 token sau padding, phân loại câu vào 2 lớp. Logits có shape nào?",
+    [
+      "[8, 2]",
+      "[8, 20]",
+      "[20, 2]"
+    ],
+    0,
+    "Mỗi câu tạo ra hai điểm. Bài toán phân loại từng token sẽ có thêm chiều độ dài chuỗi.",
+    "Có nên gọi softmax trước CrossEntropyLoss khi dùng logits PyTorch?",
+    "Không cần. Hàm đã tính log-softmax trong quá trình tính loss."
+  ],
+  [
+    "Hệ thống AI",
+    "Tìm lỗi trong RAG",
+    "Tách ba bước kiểm tra. Tài liệu đã được index đúng chưa? Retrieval có lấy đúng đoạn vào tập ứng viên không? Model có dùng đúng đoạn đã nhận không?",
+    "Đoạn đúng đứng thứ 18 trong top 50 nhưng chỉ top 5 đi vào prompt. Có thể thử reranker trên 50 ứng viên. Nếu đoạn đúng vắng khỏi top 50, kiểm tra bộ lọc, nội dung chunk và index trước.",
+    "Đoạn đúng đã có trong prompt nhưng câu trả lời lại sai số tiền. Bước đầu nên kiểm tra gì?",
+    [
+      "Tăng kích thước index",
+      "Mua thêm GPU",
+      "Đối chiếu câu trả lời với đoạn nguồn và các chỉ dẫn trong prompt"
+    ],
+    2,
+    "Khi bằng chứng đã đến model, xem lỗi đọc hiểu, chỉ dẫn mâu thuẫn và trích dẫn trước khi thay retrieval.",
+    "Reranker có thể cứu một đoạn chưa lọt vào tập ứng viên không?",
+    "Không. Nó chỉ sắp xếp lại tập được cung cấp."
+  ],
+  [
+    "Hệ thống AI",
+    "Agent và quyền gọi tool",
+    "Mô tả tool giúp model chọn thao tác. Backend vẫn phải xác thực quyền và kiểm tra tham số. Trước hành động có tác động, cần xác định đúng đối tượng và yêu cầu của người dùng.",
+    "Khi có hai giao dịch cùng ngày, hỏi thêm một chi tiết để phân biệt. Chỉ tra cứu giao dịch thuộc người dùng đã xác thực. Nếu tạo ticket bị timeout, kiểm tra trạng thái bằng mã yêu cầu trước khi thử lại để tránh tạo trùng.",
+    "Agent nhận hai giao dịch cùng số tiền, cùng ngày. Bước hợp lý nhất là gì?",
+    [
+      "Mở ticket cho cả hai",
+      "Hỏi thêm thời điểm để xác định giao dịch",
+      "Tự chọn giao dịch mới nhất"
+    ],
+    1,
+    "Hỏi đúng một thông tin còn thiếu giúp tránh suy diễn. Quyền truy cập phải được kiểm tra trong dịch vụ.",
+    "Vì sao không chỉ dựa vào tool description?",
+    "Model có thể chọn sai. Dịch vụ cần kiểm tra quyền, schema và quy tắc thực thi."
+  ],
+  [
+    "Hệ thống AI",
+    "OCR và VLM fallback",
+    "OCR chuyển hình ảnh thành chữ. Bước trích xuất ánh xạ chữ vào các trường. Confidence của model có thể sai lệch. Cần đối chiếu với dữ liệu đã gán nhãn theo từng trường.",
+    "Trên hóa đơn giả, OCR nhận đúng tên cửa hàng nhưng đọc thiếu một chữ số ở tổng tiền. Đối chiếu tổng với các dòng và khoản điều chỉnh. Chuyển ca đáng ngờ sang VLM hoặc người duyệt. So sánh trên cùng tập khó trước khi triển khai.",
+    "Chỉ tiêu nào trực tiếp đo việc đọc đúng tổng tiền?",
+    [
+      "Tỷ lệ khớp chính xác trường tổng tiền đã chuẩn hóa với nhãn chuẩn",
+      "Độ dài văn bản",
+      "Confidence trung bình toàn ảnh"
+    ],
+    0,
+    "Chuẩn hóa dấu phân cách và đơn vị trước khi so sánh. Đo chi phí và độ trễ fallback riêng.",
+    "Khi nào đáng dùng VLM sau OCR?",
+    "Khi trên nhóm ca thực sự được chuyển tiếp, lợi ích về chất lượng đủ bù chi phí và độ trễ tăng thêm."
+  ],
+  [
+    "Hệ thống AI",
+    "P95 và hàng đợi GPU",
+    "Latency là thời gian chờ kết quả một yêu cầu. Throughput là lượng công việc hoàn tất mỗi giây. P95 là mốc mà khoảng 95% yêu cầu hoàn tất trong thời gian đó hoặc nhanh hơn.",
+    "Khi tải tăng, một yêu cầu mất 15 giây gồm 12 giây chờ và 3 giây chạy model. Đo thời gian từng bước trên từng request. GPU bận 98% chỉ là một tín hiệu. Thử tăng số replica hoặc thay đổi batching rồi đo lại dưới cùng mức tải.",
+    "Thời gian chạy model không đổi nhưng thời gian chờ tăng mạnh. Nên kiểm tra gì trước?",
+    [
+      "Kích thước vocabulary",
+      "Điểm F1",
+      "Tốc độ yêu cầu đến so với công suất xử lý"
+    ],
+    2,
+    "Nếu tốc độ đến vượt tốc độ phục vụ trong thời gian dài, hàng đợi tăng. Batching có thể tăng throughput nhưng cũng có thể tăng thời gian chờ.",
+    "Có thể cộng P95 từng bước để suy ra P95 toàn hệ thống không?",
+    "Không nói chung. Đo tổng thời gian của từng request rồi tính phân vị trên các tổng đó."
+  ],
+  [
+    "Phỏng vấn",
+    "Bảo vệ quyết định kỹ thuật",
+    "Một câu trả lời có sức thuyết phục nêu được vấn đề, trách nhiệm cá nhân, lựa chọn đã cân nhắc, bằng chứng và giới hạn. Tách rõ điều đã triển khai với điều mới dự định thử.",
+    "Ví dụ giả định về phản hồi khách hàng. Hỏi lại có thể giúp sửa báo nhầm. Để kiểm chứng, đối chiếu nhãn trước và sau trên cùng mẫu có bằng chứng độc lập, rồi so sánh hai model trên test cố định. Nếu chưa chạy, hãy nói rõ đây là thiết kế đánh giá.",
+    "Khi chưa đo tác động, câu nào phù hợp nhất?",
+    [
+      "Giải pháp chắc chắn giảm lỗi",
+      "Mình kỳ vọng giảm lỗi và sẽ đo trên mẫu đối chiếu độc lập",
+      "Tăng số lần hỏi luôn có lợi"
+    ],
+    1,
+    "Nêu giả thuyết và cách bác bỏ nó. Có thể bổ sung rủi ro người phản hồi khác người không phản hồi.",
+    "Hãy kể một quyết định thật trong 60 giây. Bạn đã tự làm gì và còn thiếu bằng chứng nào?",
+    "Tự đối chiếu bốn ý gồm vai trò, lựa chọn thay thế, bằng chứng đã có và giới hạn. Đừng gán kết quả giả định cho dự án."
+  ]
+]

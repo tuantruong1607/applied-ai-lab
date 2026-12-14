@@ -85,7 +85,9 @@ class AnkiExporter:
 class WebExporter:
     """Export a study pack as a self-contained interactive learning site."""
 
-    def export(self, pack: SkillPack, output_dir: str | Path) -> Path:
+    def export(
+        self, pack: SkillPack, output_dir: str | Path, *, template: str | None = None
+    ) -> Path:
         site_dir = Path(output_dir) / f"{slugify(pack.title)}-site"
         site_dir.mkdir(parents=True, exist_ok=True)
         payload = json.dumps(pack.to_dict(), ensure_ascii=False, separators=(",", ":"))
@@ -93,7 +95,7 @@ class WebExporter:
         payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
         generated = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         page = (
-            _PAGE.replace("__PACK_JSON__", payload)
+            (template or _PAGE).replace("__PACK_JSON__", payload)
             .replace("__PACK_TITLE__", html.escape(pack.title, quote=True))
             .replace("__GENERATED_DATE__", generated)
         )
