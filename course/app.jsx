@@ -1,4 +1,5 @@
 "use client";
+import Visual, { useFrames } from "./labs";
 import React, { useState as useValue, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { motion, MotionConfig } from "framer-motion";
@@ -130,204 +131,239 @@ const tabs = [
   ["Ôn tập", CardStackIcon],
   ["Tiến độ", BarChartIcon],
 ];
-function Terrain({ n }) {
-  const pt = (u, v) =>
-    [
-      166 + (u - v) * 132,
-      76 +
-        (u + v) * 48 -
-        77 * Math.exp(-((u - 0.18) ** 2 + (v - 0.35) ** 2) * 6) -
-        44 * Math.exp(-((u - 0.83) ** 2 + (v + 0.45) ** 2) * 12) +
-        14 * Math.sin(5 * u + v),
-    ].join(",");
-  return (
-    <svg viewBox="0 0 335 215" className="terrain" aria-hidden="true">
-      <defs>
-        <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r=".95" fill="#00846a" opacity=".27" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#dots)" />
-      <g transform={"translate(0 " + (n % 3) * 3 + ")"}>
-        {Array.from({ length: 31 }, (_, a) => (
-          <g key={a} stroke="#168467" strokeWidth=".96" fill="none">
-            <polyline
-              points={Array.from({ length: 50 }, (_, b) =>
-                pt(b / 49, a / 30),
-              ).join(" ")}
-            />
-            <polyline
-              opacity=".55"
-              points={Array.from({ length: 50 }, (_, b) =>
-                pt(a / 30, b / 49),
-              ).join(" ")}
-            />
-          </g>
-        ))}
-        {[
-          [0.18, 0.35],
-          [0.8, 0.1],
-          [0.65, 0.8],
-        ].map(([x, y], k) => {
-          const [cx, cy] = pt(x, y).split(",").map(Number);
-          return (
-            <g key={k}>
-              <path
-                d={"M" + cx + " " + cy + "v-23"}
-                stroke="#00684c"
-                strokeDasharray="2 2"
-              />
-              <circle
-                cx={cx}
-                cy={cy - 23}
-                r="5"
-                fill="#0c644c"
-                stroke="#f6fffa"
-                strokeWidth="2"
-              />
-            </g>
-          );
-        })}
-      </g>
-    </svg>
-  );
-}
 function Chart() {
-  const [epoch, set] = useValue(2),
-    train = [0.8, 0.55, 0.35, 0.2, 0.1, 0.03],
-    val = [0.85, 0.6, 0.42, 0.48, 0.65, 0.9],
-    x = (i) => 51 + i * 121,
-    y = (v) => 192 - 170 * v,
-    fmt = (x) => x.toFixed(2).replace(".", ",");
+  const [epoch, set, control] = useFrames(6, 2);
+  const train = [0.8, 0.55, 0.35, 0.2, 0.1, 0.03],
+    val = [0.85, 0.6, 0.42, 0.48, 0.65, 0.9];
+  const fmt = (x) => x.toFixed(2).replace(".", ",");
+  const X = (i) => 48 + i * 116,
+    Y = (v) => 228 - 204 * v;
+  const path = (a) =>
+    a.reduce(
+      (str, v, i) =>
+        i
+          ? str +
+            " C " +
+            (X(i - 1) + 46) +
+            " " +
+            (Y(a[i - 1]) + slope(a, i - 1) * 0.4) +
+            " " +
+            (X(i) - 46) +
+            " " +
+            (Y(v) - slope(a, i) * 0.4) +
+            " " +
+            X(i) +
+            " " +
+            Y(v)
+          : "M48 " + Y(v),
+      "",
+    );
+  function slope(a, i) {
+    if (!i) return Y(a[1]) - Y(a[0]);
+    if (i === 5) return Y(a[5]) - Y(a[4]);
+    const u = Y(a[i]) - Y(a[i - 1]),
+      v = Y(a[i + 1]) - Y(a[i]);
+    return u * v <= 0 ? 0 : (2 * u * v) / (u + v);
+  }
+  const series = [train, val],
+    names = ["Train loss", "Validation loss"];
   return (
-    <section className="panel">
-      <div className="spread flex-wrap gap-2">
-        <h2>Loss qua 6 epoch</h2>
-        <div className="flex gap-5 text-sm">
-          <span className="legend">Train</span>
-          <span className="legend alt">Validation</span>
-        </div>
-      </div>
-      <svg
-        className="plot"
-        viewBox="0 0 685 226"
-        role="img"
-        aria-label="Validation loss thấp nhất ở epoch 3. Dùng nút bên dưới để xem từng giá trị."
-      >
-        {[0, 0.25, 0.5, 0.75, 1].map((v) => (
-          <g key={v}>
-            <text x="2" y={y(v) + 4}>
-              {fmt(v)}
-            </text>
-            <path
-              d={"M48 " + y(v) + "h620"}
-              stroke="var(--border)"
-              strokeDasharray="4 5"
-            />
-          </g>
-        ))}
-        <motion.g
-          animate={{ x: x(epoch) }}
-          transition={{ type: "spring", stiffness: 140, damping: 21 }}
-        >
-          <rect
-            x="-20"
-            y="9"
-            width="40"
-            height="190"
-            rx="9"
-            fill="var(--soft)"
-          />
-          <path d="M0 15V192" stroke="var(--green)" strokeDasharray="3 4" />
-        </motion.g>
-        {[train, val].map((a, k) => (
-          <g
-            key={k}
-            stroke={k ? "var(--rust)" : "var(--green)"}
-            strokeWidth="3"
-          >
-            <polyline
-              fill="none"
-              strokeDasharray={k ? "7 5" : ""}
-              points={a.map((v, i) => x(i) + "," + y(v)).join(" ")}
-            />
-            {a.map((v, i) => (
-              <circle
-                key={i}
-                cx={x(i)}
-                cy={y(v)}
-                r={i === epoch ? 6 : 4}
-                fill="var(--paper)"
+    <section className="experiment">
+      <div className="readings">
+        {series.map((a, j) => (
+          <div key={j} className={"reading series" + j}>
+            <span>
+              <i />
+              {names[j]}
+            </span>
+            <strong key={epoch}>{fmt(a[epoch])}</strong>
+            <small>
+              {epoch === 0
+                ? "Mốc ban đầu"
+                : (a[epoch] > a[epoch - 1] ? "Tăng " : "Giảm ") +
+                  fmt(Math.abs(a[epoch] - a[epoch - 1])) +
+                  " từ epoch " +
+                  epoch}
+            </small>
+            <svg viewBox="0 0 132 78" aria-hidden="true">
+              {[3, 2, 1, 0].map((k) => (
+                <g
+                  key={k}
+                  transform={"translate(0 " + k * 5 + ")"}
+                  opacity={1 - k * 0.24}
+                >
+                  <path
+                    d={a
+                      .map(
+                        (v, i) =>
+                          (i ? "L" : "M") + (i * 23 + 7) + " " + (55 - 46 * v),
+                      )
+                      .join(" ")}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={k ? 1 : 2}
+                  />
+                </g>
+              ))}
+              <motion.circle
+                initial={false}
+                animate={{ cx: epoch * 23 + 7, cy: 55 - a[epoch] * 46 }}
+                fill="currentColor"
+                stroke="var(--paper)"
+                strokeWidth="2"
+                r="5"
               />
-            ))}
-          </g>
+            </svg>
+          </div>
         ))}
-        {train.map((_, i) => (
-          <g key={i}>
-            <text x={x(i)} y="218" textAnchor="middle">
-              {i + 1}
-            </text>
-            <rect
-              onClick={() => set(i)}
-              x={x(i) - 40}
-              width="80"
-              height="215"
-              fill="transparent"
-              className="cursor-pointer"
-            />
-          </g>
-        ))}
-      </svg>
-      <div className="flex items-center gap-2 flex-wrap">
-        <b className="text-sm mr-2">Chọn epoch</b>
-        <div className="epochs">
-          {train.map((_, i) => (
-            <button key={i} aria-pressed={epoch === i} onClick={() => set(i)}>
-              {i + 1}
-            </button>
-          ))}
+      </div>
+      <div className="scope">
+        <div className="spread">
+          <h2>Loss qua 6 epoch</h2>
+          <span className="epochLabel">Epoch {epoch + 1}</span>
         </div>
-      </div>
-      <div className="tip" aria-live="polite">
-        <b>
-          Train {fmt(train[epoch])} · Validation {fmt(val[epoch])}
-        </b>
-        <br />
-        {epoch === 2
-          ? "Validation loss thấp nhất. Đây là checkpoint nên giữ."
-          : epoch < 2
-            ? "Cả hai loss còn giảm ở lượt tiếp theo."
-            : "Validation loss đã tăng so với epoch 3 dù train loss tiếp tục giảm."}
-      </div>
-    </section>
-  );
-}
-function Threshold() {
-  const [n, set] = useValue(50),
-    a = [95, 82, 65, 45, 30, 10].filter((v) => v >= n),
-    tp = a.filter((v) => ![65, 10].includes(v)).length;
-  return (
-    <section className="panel">
-      <h2>Thử thay đổi ngưỡng</h2>
-      <p>
-        Điểm của A đến F lần lượt là 0,95 · 0,82 · 0,65 · 0,45 · 0,30 · 0,10. C
-        và F là giao dịch hợp lệ.
-      </p>
-      <label>
-        Ngưỡng ≥ {(n / 100).toFixed(2)}
-        <input
-          type="range"
-          min="10"
-          max="95"
-          step="5"
-          value={n}
-          onChange={(e) => set(+e.target.value)}
-          className="w-full h-11"
-        />
-      </label>
-      <div className="tip" aria-live="polite">
-        Cảnh báo {a.length} ca · Precision {Math.round((tp / a.length) * 100)}%
-        · Recall {(tp / 4) * 100}%
+        <div className="instrument">
+          <div className="graph">
+            <svg
+              viewBox="0 0 660 263"
+              className="chartArt"
+              role="img"
+              aria-label="Train loss giảm suốt sáu epoch. Validation loss giảm tới epoch 3 rồi tăng trở lại."
+            >
+              <defs>
+                <pattern
+                  id="hatch"
+                  patternUnits="userSpaceOnUse"
+                  width="7"
+                  height="7"
+                  patternTransform="rotate(30)"
+                >
+                  <path
+                    d="M0 0V7"
+                    stroke="var(--rust)"
+                    strokeWidth="1"
+                    opacity=".32"
+                  />
+                </pattern>
+              </defs>
+              {[0, 0.25, 0.5, 0.75, 1].map((v) => (
+                <g key={v}>
+                  <text x="0" y={Y(v) + 5}>
+                    {fmt(v)}
+                  </text>
+                  <path d={"M48 " + Y(v) + "H639"} stroke="var(--border)" />
+                </g>
+              ))}
+              <motion.path
+                initial={false}
+                animate={{ opacity: epoch >= 3 ? 1 : 0 }}
+                fill="url(#hatch)"
+                d={
+                  path(val) +
+                  " " +
+                  train
+                    .map((v, i) => "L" + X(i) + " " + Y(v))
+                    .reverse()
+                    .join(" ") +
+                  "Z"
+                }
+              />
+              <motion.g initial={false} animate={{ x: X(epoch) }}>
+                <path
+                  d="M0 12V228"
+                  stroke="var(--muted)"
+                  strokeDasharray="4 4"
+                />
+              </motion.g>
+              {series.map((a, k) => (
+                <g key={k} className={"series" + k}>
+                  <motion.path
+                    d={path(a)}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.65, ease: "easeOut" }}
+                  />
+                  {a.map((v, i) => (
+                    <circle
+                      key={i}
+                      cx={X(i)}
+                      cy={Y(v)}
+                      r={3.5}
+                      fill="currentColor"
+                    />
+                  ))}
+                  <motion.circle
+                    initial={false}
+                    animate={{ cx: X(epoch), cy: Y(a[epoch]) }}
+                    r="7"
+                    strokeWidth="3"
+                    stroke="var(--paper)"
+                    fill="currentColor"
+                  />
+                </g>
+              ))}
+              {val.map((v, i) => (
+                <g key={i}>
+                  <text x={X(i)} y="253" textAnchor="middle">
+                    {i + 1}
+                  </text>
+                  <rect
+                    x={X(i) - 32}
+                    width="64"
+                    height="256"
+                    fill="transparent"
+                    onClick={() => set(i)}
+                    className="cursor-pointer"
+                  />
+                </g>
+              ))}
+            </svg>
+          </div>
+          <div className="annotation" aria-live="polite">
+            <span>Quan sát</span>
+            <motion.div
+              key={epoch}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <h3>
+                {epoch < 2
+                  ? "Đang học"
+                  : epoch === 2
+                    ? "Giữ epoch 3"
+                    : "Có dấu hiệu overfitting"}
+              </h3>
+              <p>
+                {epoch < 2
+                  ? "Hai đường loss còn giảm. Hãy xem lượt tiếp theo trước khi chọn checkpoint."
+                  : epoch === 2
+                    ? "Validation loss thấp nhất ở 0,42. Từ đây, train loss vẫn giảm nhưng validation loss bắt đầu tăng."
+                    : "So với epoch 3, validation loss tăng " +
+                      fmt(val[epoch] - 0.42) +
+                      " dù train loss giảm. Model khớp tập train hơn nhưng dự đoán tập mới kém đi."}
+              </p>
+            </motion.div>
+          </div>
+        </div>
+        <div className="console">
+          <div className="epochs">
+            {train.map((_, i) => (
+              <button
+                key={i}
+                aria-label={"Epoch " + (i + 1)}
+                aria-pressed={epoch === i}
+                onClick={() => set(i)}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
+          {control}
+        </div>
       </div>
     </section>
   );
@@ -351,46 +387,35 @@ function Lesson({ i, done, pass, go, saved, toggle }) {
     card = pack.flashcards[i];
   return (
     <>
-      <div className="hero">
-        <div className="relative z-10">
-          <div className="eyebrow">
-            Bài {num(i)} &nbsp; / &nbsp; {a.group}
-          </div>
-          <h1>{a.title}</h1>
-          <div className="flex gap-5 items-center text-sm">
-            <span className="flex items-center gap-2">
-              <FileTextIcon />
-              {quiz ? "Thực hành" : "Lý thuyết"}
-            </span>
-            <span className="flex items-center gap-2">
-              {done ? <CheckCircledIcon /> : <TargetIcon />}
-              {done ? "Đã làm đúng" : "1 câu hỏi"}
-            </span>
-          </div>
-        </div>
-        <Terrain n={i} />
-      </div>
-      <div className="spread divider">
-        <div className="flex gap-6">
-          {["Bài giảng", "Thực hành"].map((v, k) => (
-            <button
-              key={v}
-              className="tab"
-              aria-pressed={quiz === !!k}
-              onClick={() => show(!!k)}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
-        <button
-          className="flex gap-2 items-center text-sm"
-          aria-pressed={saved}
-          onClick={toggle}
-        >
-          <BookmarkIcon fill={saved ? "currentColor" : "none"} />
+      <div className="crumb spread">
+        <span>
+          {a.group} <em>/</em> Bài {num(i)} {done && <CheckCircledIcon />}
+        </span>
+        <button className="keep" aria-pressed={saved} onClick={toggle}>
+          <BookmarkIcon />
           {saved ? "Đã lưu" : "Lưu bài"}
         </button>
+      </div>
+      <h1>
+        {i === 0 ? (
+          <>
+            Overfitting <span>và chọn checkpoint</span>
+          </>
+        ) : (
+          a.title
+        )}
+      </h1>
+      <div className="switcher">
+        {["Bài giảng", "Thực hành"].map((v, k) => (
+          <button
+            key={v}
+            className="tab"
+            aria-pressed={quiz === !!k}
+            onClick={() => show(!!k)}
+          >
+            {v}
+          </button>
+        ))}
       </div>
       {!quiz ? (
         <>
@@ -400,12 +425,9 @@ function Lesson({ i, done, pass, go, saved, toggle }) {
               .map((s, j) => (j % 2 ? <strong key={j}>{s}</strong> : s))}
           </p>
           {i === 0 && <Chart />}
-          {i === 5 && <Threshold />}
-          <div className="mt-8">
-            <h2 className="flex gap-2 items-center">
-              <LightningBoltIcon className="green" />
-              Ví dụ mẫu
-            </h2>
+          {i !== 0 && <Visual i={i} />}
+          <div className="example">
+            <h2 className="flex gap-2 items-center">Ví dụ mẫu</h2>
             {a.example.split("\n").map((s, j) => (
               <p key={j}>{s}</p>
             ))}
@@ -663,7 +685,7 @@ function App() {
           <MagnifyingGlassIcon />
           <input
             aria-label="Tìm bài học"
-            placeholder="Tìm bài học…"
+            placeholder="Tìm bài học"
             value={query}
             onChange={(e) => search(e.target.value)}
           />
@@ -744,11 +766,10 @@ function App() {
       <header>
         <div className="shell spread">
           <button className="logo" onClick={() => go("learn")}>
-            <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
-              <rect width="36" height="36" rx="11" fill="#12755d" />
+            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
               <path
-                d="m7 23 7-13h5l-7 13zm8 3 7-13h5l-7 13zm9 0 3-6 3 6z"
-                fill="#e0ffed"
+                d="M2 21 11 5h5L7 21zm8 2L19 7h5l-9 16zm9 0 4-7 4 7z"
+                fill="currentColor"
               />
             </svg>
             Applied AI Lab
@@ -953,7 +974,10 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")).render(
-  <MotionConfig reducedMotion="user">
+  <MotionConfig
+    reducedMotion="user"
+    transition={{ duration: 0.32, ease: [0.22, 0.65, 0.3, 1] }}
+  >
     <App />
   </MotionConfig>,
 );
