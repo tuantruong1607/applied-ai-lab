@@ -2,7 +2,7 @@
 
 **[Tải bản học offline](https://raw.githubusercontent.com/tuantruong1607/applied-ai-lab/main/course/index.html)** · Lưu file HTML rồi mở bằng trình duyệt. Nếu thấy mã nguồn, dùng Ctrl+S để lưu. Không cần API key hay máy chủ.
 
-[Mở trang học](https://tuantruong1607.github.io/applied-ai-lab/) · 40 bài trong lộ trình 30 ngày. Các bài ngắn về ML, Python, Transformer, đánh giá và vận hành AI. Bắt đầu với biểu đồ loss, thử chọn epoch rồi trả lời một câu hỏi mới. Mỗi bài có ví dụ trước phần thực hành. Tất cả số liệu đều là giả định.
+[Mở trang học](https://vgent.io.vn/) · 40 bài trong lộ trình 30 ngày. Các bài ngắn về ML, Python, Transformer, đánh giá và vận hành AI. Bắt đầu với biểu đồ loss, thử chọn epoch rồi trả lời một câu hỏi mới. Mỗi bài có ví dụ trước phần thực hành. Tất cả số liệu đều là giả định.
 
 - Ôn tập theo mốc 1, 3, 7, 14 ngày nếu nhớ đúng và ôn lại hôm sau nếu quên. Lịch tính theo giờ Việt Nam khi mở ứng dụng.
 - Dữ liệu học chỉ nằm trong trình duyệt. Dùng **Tiến độ → Xuất tiến độ** trước khi chuyển trình duyệt, thay đổi đường dẫn hoặc xóa dữ liệu. Trình duyệt có thể giới hạn lưu trữ file cục bộ.
