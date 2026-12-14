@@ -47,7 +47,7 @@ const licenses = [
   .join("\n");
 fs.writeFileSync(
   "reader.html",
-  '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Applied AI Lab · 30 ngày thực hành</title><style>' +
+  '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Applied AI Lab · Thư viện bài học</title><style>' +
     fonts +
     css +
     notebook +

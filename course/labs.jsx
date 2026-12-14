@@ -547,7 +547,7 @@ const paths = {
   32: [
     "Bất đồng|Một phía muốn tăng Recall, phía kia lo quá tải hỗ trợ.",
     "Hành động|Cùng đặt trần số cảnh báo rồi đo hai ngưỡng trên cùng tập.",
-    "Phản hồi|Kể quyết định thật của nhóm và phần bạn chịu trách nhiệm.",
+    "Phản hồi|Ngưỡng vượt trần sẽ khiến một phần cảnh báo phải chờ.",
   ],
   33: [
     "Tín hiệu|Giảm 40 lần chuyển tiếp sai trong mẫu.",
@@ -555,24 +555,24 @@ const paths = {
     "Kiểm tra|Đo lại thời gian thực tế và số lần người dùng quay lại.",
   ],
   34: [
-    "Trải nghiệm|Chọn một tính năng thật bạn từng phụ trách.",
-    "Khoảng trống|Nêu một việc chưa thể làm độc lập và tác động của nó.",
-    "Mục tiêu|Đặt đầu ra 6 tháng có thể kiểm tra bằng một dự án cụ thể.",
+    "Trải nghiệm|Tích hợp OCR vào luồng nhập liệu.",
+    "Khoảng trống|Chưa biết tỷ lệ sai tổng tiền trên ảnh mờ.",
+    "Mục tiêu|Xây bộ đánh giá theo chất lượng ảnh và từng trường.",
   ],
   35: [
-    "Bài toán|Vẽ đầu vào, thời điểm dự đoán và khi nào nhãn xuất hiện.",
-    "Quyết định|Chọn cách chia dữ liệu, đối chứng và chi phí lỗi.",
-    "Hỏi sâu|Nếu nhãn đến muộn thêm 7 ngày, bạn sẽ đổi mốc train thế nào?",
+    "Tin đến|Ngày 28/3, chỉ có nội dung ban đầu.",
+    "Chốt train|Ngày 1/4, nhãn còn thiếu.",
+    "Đóng hồ sơ|Ngày 4/4, nhãn có thể dùng ở lần huấn luyện sau.",
   ],
   36: [
-    "Bối cảnh|Chọn lần một tính năng thật không đạt kỳ vọng.",
-    "Trách nhiệm|Nói rõ quyết định cá nhân và phản hồi đã nhận.",
-    "Thay đổi|Nêu một thay đổi sau đó và cách xác minh hiệu quả.",
+    "Phát hành|Điểm trung bình tăng.",
+    "Phản hồi|Ảnh tối bị đọc sai nhiều hơn.",
+    "Khắc phục|Chuyển ảnh khó sang duyệt và bổ sung tập kiểm thử.",
   ],
   37: [
-    "Lần đầu|Nói thử câu trả lời trong 45 giây.",
-    "Đối chiếu|Tìm một kết luận thiếu bằng chứng hoặc chưa rõ vai trò.",
-    "Lần sau|Sửa đúng một vấn đề rồi nói lại từ trí nhớ.",
+    "Nhận xét|“Model tốt hơn” chưa chỉ ra thay đổi.",
+    "Đối chiếu|Cùng 200 ảnh, lỗi giảm từ 18 xuống 12.",
+    "Giới hạn|Chưa đo trên ảnh chụp ban đêm.",
   ],
   38: [
     "Đổi bối cảnh|Chuyển từ fraud sang lọc spam.",
@@ -580,9 +580,9 @@ const paths = {
     "Chọn ngưỡng|Đặt chi phí FP và FN theo bài toán mới, đo trên dữ liệu độc lập.",
   ],
   39: [
-    "Mở đầu|Giới thiệu một trải nghiệm có thật trong 45 giây.",
-    "Dự án|Bảo vệ một quyết định trong 90 giây. Nêu cả giới hạn.",
-    "Kết thúc|Đặt câu hỏi về cách đội đánh giá chất lượng trong thực tế.",
+    "Bản cũ|Đúng 76 trên 100 câu.",
+    "Bản mới|Sửa 10 câu, làm sai thêm 4 câu.",
+    "Kết quả|Đúng 82 câu. Mức độ nghiêm trọng của 4 lỗi mới quyết định rủi ro.",
   ],
 };
 function Walk({ steps }) {

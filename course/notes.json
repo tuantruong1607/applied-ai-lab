@@ -1,0 +1,819 @@
+{
+  "0": [
+    [
+      "Vì sao model tiếp tục học mà kết quả xấu đi",
+      "Hình dung một tập giao dịch có vài mã cửa hàng tình cờ đi kèm toàn ca gian lận. Ban đầu model học dấu hiệu chung như tần suất giao dịch bất thường. Khi học lâu hơn, nó có thể dựa quá nhiều vào từng mã cửa hàng. Cách này giảm lỗi trên dữ liệu cũ nhưng dễ sai khi gặp giao dịch mới ở chính cửa hàng đó."
+    ],
+    [
+      "Đọc hai đường loss cùng lúc",
+      "|Epoch|Train|Validation|Chênh lệch/2|0,55|0,60|0,05/3|0,35|0,42|0,07/4|0,20|0,48|0,28/5|0,10|0,65|0,55",
+      "Từ lượt 2 sang 3, khoảng cách rộng thêm một chút nhưng validation vẫn cải thiện. Chọn khoảng cách nhỏ nhất sẽ bỏ lỡ checkpoint tốt hơn. Từ lượt 3 sang 5, hai đường mới đi ngược nhau liên tiếp. Đó là dấu hiệu đáng điều tra nếu cách đánh giá nhất quán."
+    ],
+    [
+      "Dừng ở lượt 5, dùng trọng số của lượt 3",
+      "Với patience bằng 2 và yêu cầu loss phải giảm, lượt 4 là lần đầu không cải thiện, lượt 5 là lần thứ hai. Bộ huấn luyện dừng ở đây rồi nạp lại bản tốt nhất đã lưu. Nếu chỉ lưu trọng số cuối, ta đã mất bản cần triển khai.",
+      "Một lần tăng nhẹ có thể do tập validation nhỏ. Trước khi tăng regularization, kiểm tra chế độ đánh giá, thời gian lấy mẫu và phân phối dữ liệu. Nếu mục tiêu cuối là phát hiện nhiều fraud dưới giới hạn cảnh báo, cần đo thêm tiêu chí đó trên validation. Test giữ riêng đến khi đã chọn xong."
+    ],
+    [
+      "Bản chạy đêm tự chọn nhầm checkpoint",
+      "Sau khi job train kết thúc, lỗi trên luồng giao dịch mới tăng dù báo cáo validation của job rất tốt. Nhật ký triển khai ghi epoch 6, còn báo cáo lấy điểm tốt nhất từ epoch 3. Đường dẫn latest đã bị cập nhật sau mỗi lần lưu.",
+      "Nạp lại đúng trọng số epoch 3 trên cùng tập validation và đối chiếu loss với 0,42. Khi khớp, phát hành theo mã phiên bản cố định của bản tốt nhất. Kiểm tra mã trọng số mà dịch vụ thực sự nạp và theo dõi chất lượng sau khi nhãn mới về."
+    ]
+  ],
+  "1": [
+    [
+      "Ba mốc thời gian của một bản ghi",
+      "Một giao dịch phát sinh ngày 29/8, khách phản hồi ngày 2/9, nhóm kiểm duyệt chốt nhãn ngày 5/9. Nếu dựng lại model lúc 0 giờ ngày 1/9, bản ghi đã tồn tại nhưng nhãn xác minh còn thiếu. Dùng bảng xuất vào tháng 12 mà chỉ lọc ngày giao dịch sẽ bỏ sót chi tiết này."
+    ],
+    [
+      "Dựng lại một lần triển khai",
+      "|Mốc|Thông tin sử dụng/01 tháng 9|Train trên các nhãn đã chốt/Tháng 9 và 10|Lưu dự đoán trên giao dịch mới/Đầu tháng 11|Chốt ngưỡng bằng nhãn đã có/Sau cửa sổ test|Đợi nhãn đủ rồi tính kết quả",
+      "Nếu mọi nhãn cần đúng 7 ngày, có thể lùi ngày cuối của cửa sổ chọn ngưỡng một tuần. Nếu muốn dùng cả tháng 10, thời điểm chốt cấu hình cũng phải lùi tương ứng. Phần test bắt đầu sau quyết định đó."
+    ],
+    [
+      "Khi một lần chia chưa đủ",
+      "Một đợt khuyến mãi lớn trong tháng test có thể làm kết quả lệch hẳn. Backtest cuốn chiếu lặp quy trình ở nhiều mốc quá khứ, mỗi lần chỉ dùng phần lịch sử sẵn có. Đọc cả tháng xấu nhất và số ca dương từng tháng để biết mức dao động. Vẫn cần một giai đoạn cuối độc lập nếu dùng các lần thử này để chọn model."
+    ],
+    [
+      "Backtest tốt bất thường mỗi cuối tháng",
+      "Dashboard cho thấy model chặn tốt các vụ phát sinh sát ngày chốt. Lấy mẫu các dòng đó và so ngày xác minh với thời điểm giả lập huấn luyện cho thấy nhiều nhãn được cập nhật bù sau 10 ngày.",
+      "Dựng lại dữ liệu theo phiên bản tại ngày chốt. Đếm số nhãn đến muộn bị loại ở từng tháng, bảo đảm không còn nhãn tương lai trong train rồi so kết quả với dự đoán đã lưu của dịch vụ."
+    ]
+  ],
+  "2": [
+    [
+      "Dữ liệu có sẵn lúc nào",
+      "Giả sử thuộc tính “số lần khiếu nại” được tính lại mỗi đêm. Nếu lấy giá trị hiện tại gắn cho giao dịch cũ, tên thuộc tính trông hợp lệ nhưng giá trị đã bao gồm tương lai. Cần lấy bản gần nhất có thời điểm sẵn sàng không muộn hơn lúc dự đoán."
+    ],
+    [
+      "Một ví dụ với chuẩn hóa",
+      "Train có hai giá trị 10 và 20, test có 90. Trung bình train là 15. Nếu gộp cả ba trước khi chia, trung bình thành 40. Ngay cả cách biểu diễn số 20 cũng đổi từ trên trung bình sang dưới trung bình chỉ vì có thêm dữ liệu tương lai.",
+      "Trong cross-validation, mỗi lượt phải học lại scaler trên phần train của lượt đó. Từ điển TF-IDF, giá trị điền ô trống và bước chọn feature cũng có thể mang thông tin từ tập giữ lại."
+    ],
+    [
+      "Rò rỉ do trùng mẫu",
+      "Một phiếu hỗ trợ có năm tin nhắn. Nếu bốn tin nằm trong train và một tin ở test, model có thể dựa vào mã phiếu để đoán nhãn. Khi mục tiêu là xử lý phiếu mới, nhóm bản ghi theo mã phiếu trước khi chia. Khi cần phục vụ khách cũ, việc cùng một khách xuất hiện ở hai giai đoạn có thể hợp lệ nếu lịch sử được tính đúng thời điểm."
+    ],
+    [
+      "Một feature chỉ mạnh trong notebook",
+      "Số lần khiếu nại giúp tăng recall rất mạnh khi train, nhưng giá trị trên dịch vụ gần như luôn bằng 0. Ghép cùng mã giao dịch và thời điểm dự đoán cho thấy job offline đã tính trọn ngày, kể cả khi giao dịch diễn ra lúc 8 giờ sáng.",
+      "Dùng lịch sử thật sự có trước giao dịch cho cả hai luồng. Phát lại một ngày dữ liệu theo thứ tự thời gian, so từng giá trị offline với log online rồi mới huấn luyện lại và đo recall."
+    ]
+  ],
+  "3": [
+    [
+      "Độ phủ và độ chính xác có mẫu số riêng",
+      "Một câu trả lời hợp lệ cho biết người dùng đã chọn một giá trị được phép. Người trả lời vẫn có thể nhầm giao dịch hoặc hiểu sai câu hỏi. Trong bộ dữ liệu, giữ riêng trạng thái chưa phản hồi, chưa đủ bằng chứng và đã xác minh hợp lệ."
+    ],
+    [
+      "Hai nhãn sai có thể triệt tiêu nhau",
+      "|Nhãn ban đầu|Sau hỏi lại|Số ca/Đúng|Đúng|45/Đúng|Sai|3/Sai|Đúng|6/Sai|Sai|6",
+      "Cả 60 ca được so với cùng kết luận độc lập. Hỏi lại sửa được 6 lỗi và tạo thêm 3 lỗi. Mức giảm ròng là 3. Ba ca bị đổi sai đáng đọc riêng vì có thể câu hỏi gợi ý quá mạnh hoặc mô tả giao dịch thiếu chi tiết."
+    ],
+    [
+      "Từ nhãn sạch hơn đến mô hình tốt hơn",
+      "Lấy thêm mẫu ngẫu nhiên từ nhóm im lặng và dùng bằng chứng độc lập để xem nhóm đó khác ra sao. Nếu không xác minh được, báo riêng tỷ lệ chưa rõ. Loại hết ca khó có thể làm chỉ số đẹp lên trong khi dữ liệu kém đại diện hơn.",
+      "Để tách tác động của việc sửa nhãn, giữ cùng tập bản ghi train, cùng đặc trưng và quy trình chọn ngưỡng. Chỉ thay phiên bản nhãn. Đánh giá hai model trên tập tương lai có nhãn độc lập rồi xem thêm nhóm ít phản hồi."
+    ],
+    [
+      "Nhãn âm tăng sau khi đổi thông báo",
+      "Sau bản cập nhật ứng dụng, tỷ lệ trả lời giảm từ 60% xuống 35% trong khi số nhãn hợp lệ tăng. Truy ngược từng trạng thái phát hiện job tổng hợp đã thay phản hồi trống bằng false. Hệ thống đang học cả hành vi không trả lời.",
+      "Tách các bản ghi bị ảnh hưởng, phục hồi trạng thái chưa rõ từ sự kiện gốc và dựng lại tập train. Đối soát tổng theo từng trạng thái trước và sau xử lý. Chỉ đánh giá lại chất lượng trên mẫu có kết luận độc lập."
+    ]
+  ],
+  "4": [
+    [
+      "Hai cách nhìn cùng 80 ca đúng",
+      "Đứng ở hàng đợi kiểm duyệt, ta thấy 150 cảnh báo và muốn biết bao nhiêu ca đáng xử lý. Đứng ở phía điều tra, ta có danh sách 100 vụ thật và muốn biết hệ thống đã phát hiện bao nhiêu. Cùng 80 ca ở phần giao của hai danh sách nhưng mỗi người đang nhìn một tập khác."
+    ],
+    [
+      "Tại sao F1 phạt sự mất cân đối",
+      "Với precision 100% và recall 10%, trung bình cộng là 55%. F1 chỉ khoảng 18,2% vì công thức 2PR ÷ (P + R) nhỏ đi rất nhanh khi một trong hai số gần 0. Một bộ lọc chỉ báo đúng một vài ca chắc chắn có thể đạt precision cao nhưng bỏ qua gần hết phần việc còn lại."
+    ],
+    [
+      "Khi tỷ lệ fraud thay đổi",
+      "Giữ recall 80% và tỷ lệ báo nhầm trên giao dịch hợp lệ là 1%. Trong 10.000 giao dịch có 100 ca thật, ta có 80 TP và 99 FP, precision gần 45%. Nếu chỉ còn 10 ca thật thì kỳ vọng có 8 TP và khoảng 100 FP, precision còn khoảng 7,4%.",
+      "Muốn giải thích precision giảm sau triển khai, cần xem tỷ lệ ca thật và cách thu thập nhãn. Chỉ kiểm duyệt những ca đã báo sẽ khiến phần bỏ sót rất khó quan sát."
+    ],
+    [
+      "Precision tụt sau một chiến dịch",
+      "Lượng khách mới tăng gấp ba, đội duyệt thấy nhiều cảnh báo sai. Trước khi nâng ngưỡng, tách nhóm khách mới và cũ, so tỷ lệ fraud thật, recall và tỷ lệ báo nhầm trên các lô đã đủ nhãn.",
+      "Nếu tỷ lệ báo nhầm từng nhóm giữ ổn định nhưng cơ cấu khách đổi, tính lại precision dự kiến theo cơ cấu mới. Thử ngưỡng ứng viên trên dữ liệu gần đây và kiểm tra cả số vụ bỏ sót từng nhóm trước khi áp dụng."
+    ]
+  ],
+  "5": [
+    [
+      "Quyết định ở phần thay đổi",
+      "Hai ngưỡng thường đồng ý ở phần lớn giao dịch. Chi phí chênh lệch chỉ nằm trong dải điểm giữa hai ngưỡng. Mỗi ca thật mới được phát hiện làm giảm một FN, mỗi giao dịch hợp lệ mới bị cảnh báo làm tăng một FP."
+    ],
+    [
+      "Điểm hòa vốn",
+      "|Hạ ngưỡng|Bắt thêm|Báo nhầm thêm|Đổi chi phí/A|1|30|−200 nghìn/B|1|50|0/C|1|60|+100 nghìn",
+      "Phép tính là 10 nghìn nhân số FP tăng thêm, trừ 500 nghìn nhân số FN tránh được. Với một ca cứu được, mốc 50 cho phép kết luận nhanh. Nếu thiệt hại thay đổi theo số tiền giao dịch, thay chi phí cố định bằng tổng tổn thất từng ca."
+    ],
+    [
+      "Xác suất và giới hạn vận hành",
+      "Nếu điểm p thực sự là xác suất fraud đã hiệu chỉnh, bỏ qua có chi phí kỳ vọng 500p nghìn, còn cảnh báo tốn 10(1 − p) nghìn trong mô hình chi phí đơn giản này. Hai vế bằng nhau tại p = 10/510, khoảng 1,96%. Điểm xếp hạng thô chưa đủ để áp dụng mốc này.",
+      "Nếu chỉ có người xử lý 200 ca mỗi ngày, cần kiểm tra số cảnh báo từng ngày và chi phí chờ. Một ngưỡng có tổng chi phí thấp vẫn có thể làm hàng đợi tăng liên tục."
+    ],
+    [
+      "Ngưỡng rẻ nhất khiến đội duyệt quá tải",
+      "Tổng chi phí offline giảm nhưng lúc 20 giờ có 300 cảnh báo mỗi giờ cho đội chỉ xử lý được 180. Nếu đợt cao điểm kéo dài hai giờ, hàng đợi tăng thêm 240 ca. Nhiều ca bị xử lý sau khi đã quá muộn.",
+      "Phát lại luồng theo phút thay vì cộng theo ngày. So phương án ưu tiên theo tổn thất dự kiến với ngưỡng cố định. Đo số ca được xử lý kịp, tuổi của ca chờ lâu nhất và chi phí thực sau khi cộng thời gian chờ."
+    ]
+  ],
+  "6": [
+    [
+      "Tách việc tìm kiếm và giữ thứ tự",
+      "Đoạn code giả định mọi dòng đều có ID hợp lệ, có thể băm. Với đầu vào A, B, A, tập seen trả lời câu hỏi A đã xuất hiện chưa. Danh sách result giữ nguyên hai dòng đầu. Duyệt lại chính tập seen để xuất kết quả sẽ làm mất cam kết về thứ tự."
+    ],
+    [
+      "Chi phí khi dữ liệu lớn dần",
+      "Nếu 10.000 ID đều khác nhau, kiểm tra từng ID bằng cách quét list trước đó có thể cần 49.995.000 phép so sánh. Set dùng hàm băm để tìm nhóm vị trí có khả năng chứa khóa. Đổi lại phải lưu thêm cấu trúc tra cứu cho từng ID khác nhau.",
+      "Khi cần cả thông tin của lần đầu, dict cho phép ánh xạ ID tới dòng. Lệnh setdefault giữ giá trị cũ nếu khóa đã tồn tại. Cần chốt “đầu tiên” là theo thứ tự nhận hay thời điểm phát sinh, nhất là khi sự kiện đến muộn."
+    ],
+    [
+      "Giới hạn của một set trong bộ nhớ",
+      "Mỗi tiến trình có vùng nhớ riêng. Hai worker có thể cùng thấy một ID mới. Khi dữ liệu cần được ghi một lần, dùng ràng buộc duy nhất ở nơi lưu chung với khóa đúng phạm vi, chẳng hạn cặp mã nguồn và mã sự kiện. Việc xử lý các tác động bên ngoài còn cần cơ chế chống lặp ở dịch vụ đích."
+    ],
+    [
+      "Dữ liệu trùng sau khi tăng số worker",
+      "Một sự kiện xuất hiện hai lần trong bảng kết quả dù từng worker đều báo đã lọc trùng. So mã sự kiện và mã tiến trình cho thấy cả hai nhận cùng sự kiện trong cùng giây, mỗi bên kiểm tra một set riêng.",
+      "Đặt ràng buộc duy nhất cho cặp nguồn và mã sự kiện tại nơi ghi. Phát lại đồng thời cùng sự kiện trên môi trường thử, kiểm tra chỉ có một bản ghi và các sự kiện khác nguồn vẫn được giữ."
+    ]
+  ],
+  "7": [
+    [
+      "Đọc thay đổi bằng một bất biến",
+      "Bất biến ở đây là sau mỗi lượt, giá trị lưu cho A phải bằng giá trị lần đầu gặp A. Dòng gán vô điều kiện phá vỡ điều này ngay khi bản ghi trùng có nội dung khác. Nếu chỉ kiểm tra số lượng, cả phiên bản cũ và mới đều qua."
+    ],
+    [
+      "Theo dõi trạng thái nhỏ nhất có thể",
+      "|Dòng đến|Gán mỗi lượt|Chỉ gán lần đầu/A, 10|A → 10|A → 10/B, 8|B → 8|B → 8/A, 20|A → 20|A → 10",
+      "Một test phát hiện lỗi cần hai bản ghi trùng khóa và khác giá trị. Giữ thêm B ở giữa nếu thứ tự cũng là một phần của hợp đồng. So sánh cả danh sách đầu ra với kết quả mong đợi sẽ phát hiện được lỗi mất dòng lẫn lỗi ghi đè."
+    ],
+    [
+      "Khi bản sửa đúng cục bộ nhưng sai toàn luồng",
+      "Nếu truy vấn nguồn sắp xếp mới nhất trước, giữ bản đầu tiên lại có nghĩa là giữ bản mới nhất. Cần đọc cả chỗ gọi hàm và điều kiện sắp xếp. Với hai bản ghi trùng thời gian, thêm một khóa phụ ổn định để kết quả lặp lại được."
+    ],
+    [
+      "Bản tối ưu làm đổi giá trị đơn",
+      "Số dòng xuất báo cáo không đổi nhưng tổng tiền thay đổi ngay sau khi thay vòng lặp bằng dict comprehension. So theo khóa cho thấy chỉ nhóm có nhiều phiên bản bị lệch. Dữ liệu cũ giữ bản đầu còn code mới giữ bản cuối.",
+      "Khôi phục quy tắc chọn phiên bản, cố định sắp xếp và chạy lại hai bộ xử lý trên cùng lô. So từng khóa, tổng tiền và thứ tự. Thêm mẫu hai phiên bản khác giá trị vào bộ kiểm thử hồi quy."
+    ]
+  ],
+  "8": [
+    [
+      "Từ khóa tra cứu đến biểu diễn theo ngữ cảnh",
+      "Ở đầu vào, token có ID xác định sẽ tra cùng một hàng embedding trong cùng bảng. Thông tin vị trí được đưa vào tùy kiến trúc. Qua các lớp encoder, token nhận thêm tín hiệu từ các vị trí khác. Vì thế cùng một ID có thể đi đến hai vector đầu ra khác nhau."
+    ],
+    [
+      "So sánh hai vector",
+      "Cosine similarity đo độ giống hướng bằng tích vô hướng chia cho tích độ dài. Với q = [1, 0], a = [3, 0] và b = [1, 1], cosine của q với a là 1, với b khoảng 0,71. Độ dài lớn hơn chưa chắc tạo ra kết quả gần hơn theo cosine.",
+      "Nếu mọi vector đã chuẩn hóa về độ dài 1, tích vô hướng bằng cosine. Vector toàn số 0 không có hướng nên cần xử lý riêng. Điểm 0,8 cũng không tự động có nghĩa là xác suất đúng 80%."
+    ],
+    [
+      "Từ vector token đến tìm kiếm câu",
+      "Một câu có nhiều vector đầu ra. Bước pooling gom chúng thành một vector, chẳng hạn lấy trung bình các token có nghĩa. Mức độ phù hợp cho truy xuất còn phụ thuộc mục tiêu huấn luyện. Một encoder từng được học trên các cặp câu hỏi và tài liệu liên quan có tín hiệu trực tiếp cho bài toán này."
+    ],
+    [
+      "Tìm kiếm giảm chất lượng dù vector cùng chiều",
+      "Sau khi đổi encoder cho truy vấn, độ trễ và số vector trả về vẫn bình thường nhưng kết quả gần như ngẫu nhiên. Phiên bản embedding của tài liệu vẫn cũ. Hai model có thể cùng sinh 768 chiều nhưng tọa độ mang ý nghĩa khác nhau.",
+      "Tạm dùng lại encoder khớp với index. Tạo index song song bằng encoder mới, so Recall@5 trên cùng tập câu hỏi rồi chuyển đồng thời cả cặp phiên bản. Ghi mã encoder và index để phát hiện lệch lần sau."
+    ]
+  ],
+  "9": [
+    [
+      "Một token nhận thông tin như thế nào",
+      "Với mỗi vị trí, ba phép chiếu học được tạo Q, K và V từ biểu diễn đầu vào. Một hàng Q đối chiếu với mọi hàng K được phép. Ta chia các tích vô hướng cho căn bậc hai của chiều key để hạn chế điểm quá lớn rồi dùng softmax theo hàng."
+    ],
+    [
+      "Một hàng attention tính bằng tay",
+      "Giả sử C có điểm sau khi chia là [0, 0, ln 2, 9] với A, B, C, D. Causal mask đặt điểm của D về âm vô cùng trước softmax. Lấy hàm mũ thu được [1, 1, 2, 0]. Chia cho tổng 4 cho trọng số [0,25, 0,25, 0,5, 0].",
+      "Nếu các value một chiều lần lượt là 2, 6, 10 và 100, kết quả tại C bằng 0,25 × 2 + 0,25 × 6 + 0,5 × 10 = 7. Dù D có điểm ban đầu lớn nhất, nội dung của nó không tham gia. Lớp dự đoán sau các khối Transformer mới chuyển biểu diễn thành điểm cho token kế."
+    ],
+    [
+      "Vì sao chuỗi dài vẫn khó",
+      "Với attention đầy đủ, tăng chiều dài từ 512 lên 1.024 làm số cặp vị trí tăng bốn lần. Khả năng nối trực tiếp hai token xa nhau giúp truyền tín hiệu, song model vẫn có thể bỏ qua một chi tiết nằm giữa nhiều câu giống nhau. Cửa sổ ngữ cảnh còn giới hạn phần văn bản được đưa vào.",
+      "Padding mask loại vị trí đệm, causal mask quy định chiều thời gian. Chỉ dùng một trong hai khi cần cả hai có thể khiến model nhìn tương lai hoặc nhận thông tin từ phần đệm."
+    ],
+    [
+      "Loss train gần 0 nhưng sinh câu lặp",
+      "Trong lúc huấn luyện, model dự đoán gần như hoàn hảo. Khi sinh từng token, câu trả lời lặp vô nghĩa. Với cùng một tiền tố và chế độ đánh giá, đổi phần đuôi làm logits ở vị trí trước đó thay đổi lớn. Đây là dấu hiệu có đường truyền thông tin từ tương lai.",
+      "Kiểm tra chiều tam giác của mask và việc dịch nhãn sang token kế tiếp. Sửa rồi lặp lại phép thử đổi hậu tố. Khi logits tiền tố ổn định trong sai số số học, train lại và đánh giá sinh tự hồi quy trên câu chưa gặp."
+    ]
+  ],
+  "10": [
+    [
+      "Đọc shape từ nhiệm vụ",
+      "Trong đoạn mã, chỉ có một câu và ba lớp. Nhãn 1 chọn cột thứ hai vì chỉ số bắt đầu từ 0. Khi bài toán đổi thành gắn nhãn từng token, mỗi vị trí cần một bộ điểm. Đầu ra lúc đó thường là [B, T, C] trước khi sắp lại cho hàm loss."
+    ],
+    [
+      "Vì sao loss vẫn dương khi đoán đúng",
+      "Với logits [0.3, 1.2, −0.4], trừ giá trị lớn nhất trước khi lấy mũ cho [−0.9, 0, −1.6]. Xác suất của lớp 1 là 1 ÷ (0,407 + 1 + 0,202), xấp xỉ 0,622. Cross-entropy của mẫu là −ln(0,622), khoảng 0,475.",
+      "Argmax đã đúng nhưng xác suất vẫn còn xa 1. Loss cho biết mô hình còn có thể cải thiện độ tự tin trên nhãn đúng. Đưa xác suất đã softmax vào hàm nhận logits sẽ khiến các số này bị xử lý như một bộ điểm thô mới."
+    ],
+    [
+      "Khi nhiều nhãn cùng đúng",
+      "Một tin có thể vừa yêu cầu hoàn tiền vừa phản ánh chậm trễ. Nếu hai nhãn có thể cùng bật, softmax ép chúng cạnh tranh cho tổng xác suất bằng 1. Một thiết kế khác là dùng một logit cho mỗi nhãn, huấn luyện với BCEWithLogitsLoss và chọn ngưỡng riêng trên validation."
+    ],
+    [
+      "Xác suất cao nhưng nhãn hiển thị bị đảo",
+      "Sau khi đóng gói lại, các câu hỏi số dư đều thành khiếu nại. So logits trên một batch cố định thấy hai phiên bản trả cùng số. Tệp ánh xạ ID sang tên lớp đã bị sắp theo alphabet khi khởi động dịch vụ.",
+      "Đóng gói bảng nhãn cùng checkpoint. Dùng ít nhất một câu chuẩn của từng lớp để kiểm tra từ văn bản tới tên hiển thị, rồi kiểm tra lại confusion matrix trên tập đã xác minh."
+    ]
+  ],
+  "11": [
+    [
+      "Một câu hỏi cần hai mảnh bằng chứng",
+      "Giả sử quy định A ghi “Chỉ hoàn sau khi cửa hàng xác nhận hủy”. Quy định B ghi “Tiền về trong tối đa 3 ngày làm việc kể từ lúc xác nhận”. Khách đã bấm hủy hôm qua. Hai đoạn cho ta quy tắc chung, còn thời điểm cửa hàng xác nhận là dữ liệu riêng của đơn hàng.",
+      "Nếu chưa có trạng thái đơn, câu trả lời phù hợp là “Thời hạn tối đa là 3 ngày làm việc tính từ khi cửa hàng xác nhận hủy. Hiện mình chưa có mốc xác nhận của đơn này.” Như vậy, ngay cả khi lấy đủ tài liệu, hệ thống vẫn cần biết giới hạn của nguồn."
+    ],
+    [
+      "Từ tài liệu gốc đến đoạn văn trong prompt",
+      "Khi lập chỉ mục, hệ thống tách tài liệu thành các đoạn nhỏ, giữ tiêu đề, ngày hiệu lực và mã nguồn. Nếu ngắt ngay giữa điều kiện và thời hạn, hai đoạn có thể rời nhau khi tìm kiếm. Gắn tiêu đề vào mỗi đoạn hoặc lấy thêm đoạn cha giúp giữ quan hệ này. Đổi lại, đoạn dài chiếm nhiều chỗ trong prompt.",
+      "Khi nhận câu hỏi, bộ tìm kiếm lấy một tập ứng viên rộng. Reranker đọc từng cặp câu hỏi và đoạn văn rồi xếp lại thứ tự. Sau đó hệ thống loại đoạn trùng và đóng gói bằng chứng vừa với giới hạn token. Cần xem cả nội dung được gửi đi vì bước cuối có thể cắt mất câu quan trọng."
+    ],
+    [
+      "Lần theo một câu trả lời sai",
+      "Giả sử câu trả lời là “Ba ngày kể từ lúc bạn bấm hủy”. Ta tìm mã đoạn A ở từng bước. Điểm đầu tiên mất bằng chứng giúp thu hẹp nguyên nhân.",
+      "|Quan sát|Khả năng cần kiểm tra|Cách kiểm chứng/Thiếu A trong kho|Bản nhập thiếu mục|So văn bản với bản gốc/Có A, ngoài top 50|Bộ lọc hoặc truy vấn|Xem phạm vi và điểm tìm kiếm/A hạng 18, chỉ gửi 5|Xếp hạng yếu|Xếp lại cùng 50 đoạn/A thuộc top 5, mất trong prompt|Cắt ngữ cảnh|Đọc prompt cuối/Có đủ A và B|Suy diễn sai mốc|Đối chiếu từng phát biểu"
+    ],
+    [
+      "Thử nghiệm tách lỗi tìm kiếm khỏi lỗi sinh câu",
+      "Giữ nguyên câu hỏi, model và hướng dẫn. Ở lần đối chứng, thay ngữ cảnh tự động bằng A và B đã xác minh. Nếu câu trả lời đúng trở lại, cần xem tiếp những đoạn bị thiếu hoặc gây nhiễu. Nếu vẫn sai, kiểm tra cách model đọc điều kiện và cách nó xử lý thông tin chưa biết. Một lần chạy chỉ cung cấp manh mối.",
+      "Trên một bộ câu hỏi cố định, ghi riêng tỷ lệ có đủ bằng chứng trong top 50, trong prompt cuối và tỷ lệ trả lời đúng. Ví dụ, 90 trong 100 câu có đủ bằng chứng ở top 50 nhưng chỉ 62 câu còn đủ khi gửi đi. Có 28 trường hợp để điều tra ở giữa hai bước. Reranker chỉ có thể sắp xếp những gì đã được lấy ra."
+    ],
+    [
+      "Trợ lý trích đúng câu từ chính sách hết hạn",
+      "Sau khi chính sách đổi từ 5 xuống 3 ngày, một số câu vẫn được trả lời là 5 ngày. Trace cho thấy bản mới và cũ cùng có trong top 5. Reranker đặt bản cũ lên đầu vì tiêu đề trùng khớp hơn. Câu sinh ra có trích dẫn nhưng trích dẫn sai phiên bản.",
+      "So thời điểm áp dụng của giao dịch với khoảng hiệu lực của từng bản. Lọc đúng phiên bản trước khi xếp hạng, đồng thời làm mới cache liên quan. Giữ bản cũ cho câu hỏi lịch sử. Kiểm thử các ngày ngay trước, đúng và sau mốc đổi để xác nhận cả câu trả lời lẫn mã tài liệu."
+    ]
+  ],
+  "12": [
+    [
+      "Chọn đúng đối tượng trước khi hành động",
+      "Giả sử câu “kiểm tra giao dịch 200 nghìn hôm qua” khớp hai bản ghi lúc 9 giờ và 17 giờ. Agent có thể hiển thị hai mốc giờ đã được phép để khách chọn. Khi khách chọn 17 giờ, hệ thống giữ mã giao dịch tương ứng trong trạng thái phiên."
+    ],
+    [
+      "Ranh giới giữa model và dịch vụ",
+      "Model đề xuất tên tool và tham số. Dịch vụ lấy danh tính từ phiên đăng nhập, giới hạn phạm vi tra cứu, kiểm tra quyền trên bản ghi cụ thể rồi trả về các trường được phép. Mô tả tool giúp giảm chọn nhầm nhưng quyết định cho phép thuộc về dịch vụ.",
+      "|Thao tác|Điều kiện|Kết quả tối thiểu/Tìm giao dịch|Phiên hợp lệ|Mốc giờ, mã tham chiếu/Xem chi tiết|Đúng chủ sở hữu|Trạng thái và thời gian/Tạo phiếu|Đã rõ yêu cầu|Mã theo dõi"
+    ],
+    [
+      "Trạng thái khi chưa đủ thông tin",
+      "Danh sách rỗng, dịch vụ lỗi và quyền bị từ chối là ba kết quả khác nhau. Nếu tool bị timeout, agent chỉ biết chưa lấy được dữ liệu. Trả lời “không có giao dịch” sẽ biến lỗi kỹ thuật thành một kết luận sai về tài khoản. Cần định nghĩa mã kết quả riêng và lời đáp tương ứng."
+    ],
+    [
+      "Agent dùng nhầm giao dịch của lượt trước",
+      "Khách đang xem giao dịch A rồi chuyển sang hỏi giao dịch B. Agent gọi tool với mã A còn lưu trong phiên và trả trạng thái có thật nhưng sai đối tượng. Trace cho thấy tham số đã được điền trước khi phân giải câu mới.",
+      "Khi khách đổi đối tượng, xóa lựa chọn cũ và xác nhận lại nếu có nhiều kết quả. Kiểm tra quyền trên mỗi lần gọi. Phát lại hội thoại đổi chủ đề và kiểm tra cả mã tool nhận lẫn nội dung hiển thị."
+    ]
+  ],
+  "13": [
+    [
+      "Một trường sai có thể làm hỏng cả chứng từ",
+      "Giả sử hai dòng hàng là 80.000 và 50.000 đồng, giảm giá 10.000 đồng. Tổng kỳ vọng là 120.000 đồng. Nếu OCR đọc thành 12.000, phép đối chiếu phát hiện chênh lệch lớn. Nếu thiếu dòng thuế hoặc phí vận chuyển, chính phép đối chiếu cũng có thể thiếu dữ liệu."
+    ],
+    [
+      "Hiệu chỉnh ngưỡng chuyển tiếp",
+      "Gom mẫu đã xác minh theo khoảng confidence và theo từng trường. Trong 200 trường tổng tiền có điểm trên 0,95, nếu 16 trường sai thì tỷ lệ đúng thực nghiệm chỉ là 92%. Điểm cao vẫn có thể đi kèm lỗi có hệ thống ở một kiểu chữ.",
+      "Với trường dễ kiểm tra, dùng quy tắc định dạng và quan hệ giữa các số. Với ảnh cắt mất vùng tổng, chuyển sang model lớn hơn khó phục hồi bằng chứng bị mất. Yêu cầu ảnh đầy đủ hoặc chuyển người duyệt là lựa chọn phù hợp hơn."
+    ],
+    [
+      "Đo lợi ích thật của fallback",
+      "Trong 100 ảnh khó, OCR sai 25. VLM sửa được 16 nhưng làm sai thêm 5 ảnh OCR từng đúng. Còn 14 lỗi, giảm ròng 11. Nếu mỗi lần gọi thêm tốn 2 giây, cần báo cả tỷ lệ ảnh đi qua nhánh này và thời gian chờ của chính nhóm ảnh khó."
+    ],
+    [
+      "Fallback tăng chi phí mà lỗi vẫn cao",
+      "Tỷ lệ gọi VLM tăng từ 8% lên 35% sau khi ứng dụng đổi cách nén ảnh. So cùng chứng từ trước và sau nén cho thấy nhiều ảnh mất nét ở dòng cuối. Cả OCR lẫn VLM đều đọc nhầm cùng một chữ số.",
+      "Khôi phục chất lượng ảnh ở vùng cần đọc và chuyển ảnh thiếu bằng chứng sang chụp lại. So trên các cặp ảnh theo thiết bị, kiểm tra lỗi tổng tiền, số lần gọi VLM và thời gian chờ. Chỉ giảm số lần gọi khi độ chính xác vẫn đạt yêu cầu."
+    ]
+  ],
+  "14": [
+    [
+      "Đọc một trace từ đầu đến cuối",
+      "Thời gian một yêu cầu có thể gồm nhận dữ liệu, tiền xử lý, đợi batch, chạy model và trả kết quả. Mỗi bước cần mốc bắt đầu và kết thúc gắn cùng request ID. Hai bước chạy song song có khoảng thời gian chồng lên nhau nên cộng tất cả thời lượng có thể vượt thời gian người dùng thực sự chờ."
+    ],
+    [
+      "Hàng đợi tăng dù model chạy nhanh như cũ",
+      "Trong mô phỏng tải đều, mỗi giây có 16 yêu cầu đến nhưng hệ thống chỉ xử lý được 12. Sau 30 giây có 120 yêu cầu tồn. Khi tải giảm còn 8 mỗi giây, công suất dư là 4 mỗi giây. Nếu công suất giữ nguyên, cần thêm 30 giây để giải quyết phần tồn.",
+      "Tăng số luồng nhận request chỉ đẩy thêm việc vào hàng đợi nếu năng lực chạy model giữ nguyên. Giới hạn hàng đợi và báo bận có thể bảo vệ thời gian chờ, nhưng phải theo dõi cả số yêu cầu bị từ chối."
+    ],
+    [
+      "Đọc P95 đúng cách",
+      "Với 100 thời lượng đã sắp xếp tăng dần, theo cách lấy hạng gần trên, P95 là giá trị thứ 95. Nếu 94 yêu cầu mất 1 giây và 6 yêu cầu mất 15 giây, P95 đã là 15 giây. Trung bình chỉ 1,84 giây.",
+      "Các request chậm nhất ở từng bước có thể khác nhau. Tính P95 trên thời gian toàn trình của từng request rồi xem trace của nhóm chậm. Cộng P95 các bước hoặc lấy trung bình P95 của các máy có thể làm sai kết luận."
+    ],
+    [
+      "GPU bận cao nhưng nút thắt nằm ở hàng đợi",
+      "P95 tăng từ 4 lên 15 giây sau khi mở tính năng tóm tắt dài. Trên trace chậm, thời gian chạy phân loại vẫn khoảng 3 giây, còn 12 giây nằm trước lúc chạy. Hai loại yêu cầu đang dùng chung hàng đợi, các tác vụ dài tới theo cụm.",
+      "Thử tách hàng đợi và dành một phần công suất cho yêu cầu ngắn. Phát lại cùng phân phối độ dài và nhịp đến. So P95, tỷ lệ timeout và số việc tồn của cả hai nhóm để tránh chuyển toàn bộ độ trễ sang tác vụ dài."
+    ]
+  ],
+  "15": [
+    [
+      "Một quyết định cần một phương án đối chứng",
+      "Dùng phản hồi ngay giúp có dữ liệu sớm. Hỏi lại sau hai ngày cho khách thời gian kiểm tra nhưng có thể làm giảm tỷ lệ phản hồi. Nếu chỉ nêu ưu điểm của hỏi lại, người nghe khó biết vì sao chấp nhận độ trễ này."
+    ],
+    [
+      "Phân tách ba loại bằng chứng",
+      "Tỷ lệ phản hồi cho biết khả năng thu thập. Tỷ lệ sai trên mẫu xác minh cho biết chất lượng nhãn. Precision và recall trên giao dịch tương lai cho biết chất lượng dự đoán. Cải thiện ở một tầng chưa đủ suy ra tác động ở tầng kế tiếp.",
+      "Một thiết kế có thể so sánh nhãn trước và sau trên cùng ca, rồi phân tích riêng nhóm không trả lời. Sau đó huấn luyện hai phiên bản chỉ khác nguồn nhãn để kiểm tra ảnh hưởng đến model."
+    ],
+    [
+      "Một cách trình bày có giới hạn rõ",
+      "Ví dụ giả định của người thiết kế luồng thu thập. “Tôi chọn lưu cả phản hồi ban đầu và lần xác nhận để truy lại các lần đổi nhãn. Nhóm đã kiểm tra dữ liệu vào đúng định dạng. Phần chưa đo là số lần đổi từ đúng sang sai, vì vậy tôi chưa kết luận model tốt hơn.”",
+      "Câu cuối chỉ ra bằng chứng còn thiếu. Người nghe có thể phân biệt trách nhiệm thiết kế, kết quả đã quan sát và giả thuyết cho lần thử tiếp theo."
+    ],
+    [
+      "Đề xuất hỏi lại làm chậm lô train",
+      "Sau khi bật xác nhận lần hai, lô train hằng ngày thiếu gần hết dữ liệu của hai ngày gần nhất. Luồng cũ giả định nhãn hoàn tất trong ngày. So thời gian nhận phản hồi và giờ chốt cho thấy lỗi nằm ở hợp đồng dữ liệu giữa hai nhóm.",
+      "Tách trạng thái tạm thời và đã xác minh, huấn luyện trên cửa sổ đủ cũ. So độ phủ, độ trễ nhãn và sai số trên mẫu độc lập. Khi trình bày quyết định, ghi rõ chi phí mất độ mới cùng lợi ích đã đo được."
+    ]
+  ],
+  "16": [
+    [
+      "Dựng bảng bằng hai trục",
+      "|Thực tế|Cảnh báo|Bỏ qua|Tổng/Fraud|80 TP|20 FN|100/Hợp lệ|70 FP|9.830 TN|9.900/Tổng|150|9.850|10.000",
+      "Cột cảnh báo gồm cả cảnh báo đúng lẫn nhầm. Hàng fraud gồm cả ca đã bắt lẫn bỏ sót. Số 9.850 là tổng cột bỏ qua, nên vẫn chứa 20 giao dịch fraud. Mỗi giao dịch đã xác minh chỉ nằm trong một ô."
+    ],
+    [
+      "Một tỷ lệ nhỏ ở mẫu số lớn",
+      "Tỷ lệ báo nhầm trên giao dịch hợp lệ là 70 ÷ 9.900, khoảng 0,71%. Tỷ lệ cảnh báo sai trong hàng đợi lại là 70 ÷ 150, gần 46,7%. Cả hai cùng dùng FP, nhưng một số mô tả ảnh hưởng lên khách hợp lệ, số kia mô tả công việc của đội duyệt."
+    ],
+    [
+      "Accuracy có thể che khuất chi phí",
+      "Model này đúng 9.910 trên 10.000 ca, đạt 99,1%. Bỏ qua mọi giao dịch cũng đúng 99% vì fraud rất hiếm. Mức tăng 0,1 điểm phần trăm gộp chung việc cứu 80 ca fraud và làm phiền 70 khách hợp lệ. Khi hai loại hậu quả khác nhau, cần giữ bảng số đếm."
+    ],
+    [
+      "Recall 100% vì chỉ kiểm tra cảnh báo",
+      "Bảng đánh giá được tạo bằng cách nối dự đoán với danh sách ca đội duyệt đã mở. Vì đội chỉ nhận cảnh báo, các ca bỏ sót biến mất khỏi bảng. Kiểm tra tổng bốn ô cho thấy chỉ có 150 dòng trên 10.000 giao dịch.",
+      "Giữ tất cả dự đoán và đánh dấu rõ dòng chưa biết nhãn. Dùng nguồn xác minh bổ sung hoặc lấy mẫu cả nhóm không cảnh báo với trọng số phù hợp. Kiểm tra độ phủ nhãn của từng nhóm trước khi báo recall."
+    ]
+  ],
+  "17": [
+    [
+      "Chẩn đoán trước khi thêm ràng buộc",
+      "Một mạng đủ lớn thường có thể học thuộc vài chục mẫu sạch nếu tắt tăng cường dữ liệu, giảm regularization và chạy đủ bước. Nếu loss vẫn đứng yên, kiểm tra nhãn có khớp dòng, gradient có tới tham số và optimizer có cập nhật đúng mạng."
+    ],
+    [
+      "Hai cách hạn chế học thuộc",
+      "Phạt L2 thêm vào mục tiêu một lượng tỷ lệ với tổng bình phương trọng số. Với cùng loss dữ liệu, nghiệm có trọng số nhỏ hơn được ưu tiên. Dropout làm các lượt train nhìn thấy những tập kích hoạt khác nhau, giảm sự phụ thuộc vào một đường truyền cụ thể.",
+      "Cả hai đều có thể làm train loss tăng. Nếu validation giảm trên cùng dữ liệu đánh giá, thay đổi đó vẫn hữu ích. Khi so sánh, cần tách loss dự đoán khỏi phần phạt để hai cột đo cùng đại lượng."
+    ],
+    [
+      "Dấu hiệu ràng buộc quá mạnh",
+      "Giả sử khi tăng dropout từ 0,1 lên 0,5, train loss tăng từ 0,24 lên 0,55 và validation từ 0,32 lên 0,57. Khoảng cách hẹp lại nhưng cả hai cùng xấu đi. Quay về cấu hình cũ rồi thử mức trung gian, giữ nguyên split và ngân sách train."
+    ],
+    [
+      "Một câu nhận nhiều điểm dù model cố định",
+      "Hai lần gọi trực tiếp với cùng tensor đầu vào cho điểm 0,46 và 0,63, đủ để đổi quyết định. Khi kiểm tra tiến trình vừa khởi động, model vẫn ở chế độ train nên dropout tiếp tục hoạt động.",
+      "Chuyển sang eval khi nạp model và tắt ghi gradient khi suy luận. Đây là hai thao tác riêng. Gọi lặp trên bộ đầu vào cố định để đo mức dao động trong dung sai rồi kiểm tra lại tỷ lệ đổi quyết định quanh ngưỡng."
+    ]
+  ],
+  "18": [
+    [
+      "Lần theo một bản ghi",
+      "Giả sử request chứa hai mã [A, B]. Hàm gom batch sắp xếp theo độ dài và đổi thứ tự thành [B, A]. Model trả điểm [0.9, 0.2] theo thứ tự mới. Nếu ghép thẳng với đầu vào cũ, A sẽ nhận điểm của B. Kiểu dữ liệu và kích thước đều hợp lệ."
+    ],
+    [
+      "Khoanh vùng thay đổi",
+      "|Bước|Thứ tự|Cần bảo toàn/Nhận yêu cầu|A, B|Mã gốc/Đóng batch|B, A|Chỉ số 1, 0/Suy luận|0,9 rồi 0,2|Thứ tự batch/Trả kết quả|A, B|0,2 rồi 0,9",
+      "Mang theo chỉ số ban đầu trong lúc sắp xếp rồi ghi điểm vào đúng vị trí đó. Một test với hai mẫu có độ dài và dự đoán khác nhau sẽ phát hiện lỗi mà test một mẫu bỏ qua."
+    ],
+    [
+      "Kết nối trace với lịch sử Git",
+      "Xác định phiên bản tốt cuối cùng và phiên bản lỗi đầu tiên. Với hai mã commit, git diff GOOD BAD -- path/to/file cho thấy thay đổi trong tệp liên quan. git log -p -- path/to/file cho thấy thứ tự thay đổi. Nếu cấu hình triển khai và model được quản lý riêng, phải so cả phiên bản các tài nguyên đó."
+    ],
+    [
+      "Điểm trả về sai khi có nhiều yêu cầu đồng thời",
+      "Gọi từng câu một cho kết quả đúng, gom ba câu dài ngắn khác nhau lại trả nhầm điểm. Log theo mã request chỉ ra lỗi bắt đầu sau bước sắp xếp theo độ dài. Một thay đổi gần đây đã bỏ bước khôi phục thứ tự.",
+      "Đưa chỉ số ban đầu đi cùng từng mẫu. So kết quả chạy lẻ và chạy theo các hoán vị batch, kiểm tra sai số và chính xác mã người nhận trước khi mở lại chế độ gom."
+    ]
+  ],
+  "19": [
+    [
+      "Từ quy ước đến điều kiện kiểm tra",
+      "Trong Python, số 0, False, chuỗi rỗng và None đều có giá trị logic sai trong điều kiện if. Đoạn code minh họa chỉ loại None và chuỗi rỗng. Nó vẫn chấp nhận False và chuỗi toàn khoảng trắng. Đây là lý do cần mô tả cả kiểu lẫn miền giá trị."
+    ],
+    [
+      "Bảng hành vi cho ID số nguyên",
+      "|Dữ liệu|Xử lý|Lý do/0|Giữ|Mã đầu tiên hợp lệ/Thiếu khóa|Cách ly|Không thể ghép bản ghi/False|Cách ly|Kiểu boolean/Chuỗi 007|Chờ quy ước|Có thể mất số 0 đầu",
+      "Nếu hợp đồng chỉ nhận số nguyên không âm, biểu thức type(v) is int and v >= 0 loại cả boolean. Nếu hệ thống dùng mã dạng chuỗi, cần quy ước riêng. Ép mọi giá trị sang số có thể làm hai khóa khác nhau trùng nhau."
+    ],
+    [
+      "Test cả những dòng biến mất",
+      "Với 5 dòng đầu vào, giả sử giữ 3 và cách ly 2. Kiểm tra cả danh tính 3 dòng được giữ, lý do của 2 dòng còn lại và tổng số dòng. Nếu pipeline còn gộp trùng, thêm nhóm bị gộp vào phương trình bảo toàn để tránh thất thoát âm thầm."
+    ],
+    [
+      "Mất bản ghi từ nguồn đánh số từ 0",
+      "Sau khi nhập dữ liệu từ nhiều chi nhánh, mỗi chi nhánh đều thiếu đúng một dòng đầu tiên. Nhóm log theo lý do loại phát hiện mọi ID 0 bị dồn vào nhóm thiếu ID vì điều kiện kiểm tra giá trị logic.",
+      "Thay bằng kiểm tra kiểu và miền giá trị. Chạy lại phần dữ liệu bị loại, đối chiếu tổng từng chi nhánh và xác nhận ID 0 được giữ trong khi khóa trống vẫn bị cách ly."
+    ]
+  ],
+  "20": [
+    [
+      "Vì sao giữ phần tử nhỏ nhất ở gốc",
+      "Khi heap đã đủ k phần tử, gốc chính là điểm thấp nhất còn được chọn. Mọi điểm mới thấp hơn ngưỡng này đều có ít nhất k đối thủ tốt hơn. Nếu điểm mới lớn hơn gốc, thay gốc rồi khôi phục thứ tự cha nhỏ hơn hoặc bằng con."
+    ],
+    [
+      "Heap không sắp xếp toàn bộ dữ liệu",
+      "Với k = 3, mảng [5, 9, 7] là một min-heap hợp lệ dù 9 đứng trước 7. Chỉ vị trí gốc được bảo đảm nhỏ nhất. Nếu cần hiển thị từ cao xuống thấp, cuối cùng vẫn cần sắp xếp k phần tử. Hàm nlargest đã trả kết quả theo thứ tự này."
+    ],
+    [
+      "Khi nào lợi ích biến mất",
+      "Một triệu điểm lấy 10 kết quả là trường hợp phù hợp để đọc dòng dữ liệu tuần tự. Nếu cần 900.000 kết quả hoặc dữ liệu gần như đã được sắp xếp, chi phí duy trì heap có thể cao hơn sort. Khi k = 1, chỉ cần theo dõi cực đại.",
+      "Nếu nhiều tài liệu bằng điểm ở vị trí cuối, quy định tiêu chí phụ như mã tài liệu để kết quả ổn định giữa các lần gọi."
+    ],
+    [
+      "Kết quả top 10 đổi giữa các trang",
+      "Khách tải trang kế tiếp và thấy tài liệu từng xuất hiện. Nhiều tài liệu có cùng điểm ở ranh giới hạng 10, thứ tự trả về giữa các máy khác nhau. Tái hiện bằng cách đảo thứ tự đầu vào trên cùng một bản dữ liệu.",
+      "Sắp xếp theo điểm giảm dần rồi theo ID duy nhất. Dùng cả hai giá trị cho con trỏ phân trang trên cùng phiên bản dữ liệu. Kiểm tra hợp hai trang có đủ 20 ID khác nhau khi nguồn có ít nhất 20 kết quả."
+    ]
+  ],
+  "21": [
+    [
+      "Vì sao khoảng trắng chưa đủ",
+      "“Chuyển khoản” có hai âm tiết cách nhau bằng khoảng trắng. Tùy cách xây từ vựng, tokenizer có thể tách thành hai đơn vị, nhiều mảnh nhỏ hoặc dùng bước tách từ trước. Do đó, đếm từ bằng split chỉ là ước lượng thô cho chi phí model."
+    ],
+    [
+      "Một ngân sách token cụ thể",
+      "Giả sử cửa sổ có 512 token. Hướng dẫn và ký hiệu đặc biệt dùng 80, câu hỏi dùng 32, phần sinh được dành 100. Còn 300 token cho tài liệu. Hai đoạn 180 và 150 vượt 30 token ngay cả trước khi cộng dấu phân cách.",
+      "Nếu cắt ở cuối một đoạn chính sách, có thể mất điều khoản ngoại lệ. Một cách khác là chia theo mục và giữ tiêu đề với phần liên quan. Đo độ dài sau khi ghép đầy đủ bằng đúng tokenizer dùng để phục vụ."
+    ],
+    [
+      "Hai chuỗi nhìn giống nhau",
+      "Một chữ có dấu có thể được lưu bằng một ký tự dựng sẵn hoặc nhiều mã Unicode kết hợp. Khi quy trình chuẩn hóa khác nhau giữa index và truy vấn, số token có thể thay đổi. So sánh chuỗi sau chuẩn hóa, token và ID để tìm bước đầu tiên lệch. Tránh tự động xóa dấu nếu làm mất phân biệt nghĩa."
+    ],
+    [
+      "Chỉ một số tin tiếng Việt bị cắt mất câu cuối",
+      "Dịch vụ ước lượng độ dài bằng số từ, còn model giới hạn theo token. Tin có nhiều ký tự ghép và mã đơn dài vượt trần dù số từ thấp. So token trước và sau cắt cho thấy cụm phủ định cuối câu đã mất.",
+      "Đo độ dài bằng tokenizer đúng phiên bản sau khi ghép prompt. Dành chỗ cho yêu cầu cuối và rút gọn lịch sử trước. Theo dõi tỷ lệ bị cắt cùng độ chính xác trên nhóm có phủ định và mã dài."
+    ]
+  ],
+  "22": [
+    [
+      "Đi theo từng chiều của tensor",
+      "Nếu hidden có shape [2, 3, 4], ta có hai câu, mỗi câu ba vị trí và mỗi vị trí bốn đặc trưng. Mask [2, 3] được mở rộng thành [2, 3, 1]. Khi nhân, cùng một giá trị mask được dùng cho cả bốn đặc trưng ở vị trí đó."
+    ],
+    [
+      "Vì sao đã truyền mask vẫn cần nhân khi pooling",
+      "Attention mask có thể ngăn các vị trí thật lấy thông tin từ padding. Đầu ra tại vị trí đệm vẫn có thể khác 0 do các phép biến đổi khác trong mạng. Phép lấy trung bình tự viết phải chỉ rõ vị trí nào được cộng.",
+      "Sau khi cộng theo chiều token, tổng có shape [2, 4]. Số vị trí hợp lệ có shape [2, 1] nên mỗi hàng được chia cho đúng độ dài của chính câu đó."
+    ],
+    [
+      "Một trường hợp không có token thật",
+      "clamp_min(1) tránh chia cho 0. Nếu toàn bộ mask bằng 0, vector trung bình thu được là vector 0 khi hidden hữu hạn. Vector này không mang nội dung để tìm kiếm. Cần nhận diện đầu vào rỗng và trả trạng thái phù hợp trước khi tính cosine."
+    ],
+    [
+      "Cùng một câu đổi vector theo câu đi kèm",
+      "Ở máy cá nhân, câu ngắn được mã hóa riêng. Trên server, khi ghép với câu dài 100 token, độ dài vector trung bình giảm mạnh. Log chỉ ra mẫu số đang là chiều dài lớn nhất của batch dù phần tử đệm đã được nhân 0.",
+      "Chia tổng theo số token thực từng hàng. So vector trước chuẩn hóa và kết quả tìm kiếm khi chạy câu đó riêng, cùng câu dài và cùng nhiều độ dài. Kiểm tra thêm nhánh đầu vào rỗng."
+    ]
+  ],
+  "23": [
+    [
+      "Dấu của gradient quyết định hướng đi",
+      "Đạo hàm của (w − 3)² là 2(w − 3). Tại w = 1, tăng w một chút làm loss giảm nên đạo hàm âm. SGD trừ đi learning rate nhân đạo hàm, do đó w tăng. backward tính đạo hàm và lưu vào tham số. Đến step trọng số mới thay đổi."
+    ],
+    [
+      "Cùng một điểm xuất phát, ba tốc độ",
+      "|Learning rate|w mới|Loss mới/0,1|1,4|2,56/0,5|3|0/1,2|5,8|7,84",
+      "Ở bước lớn nhất, w nhảy qua đáy và đi xa hơn ban đầu. Mức 0,5 chạm đáy đúng một bước nhờ hình dạng đặc biệt của ví dụ này. Mạng nhiều tham số có độ cong khác nhau theo từng hướng nên không thể suy ra một mức chung từ phép tính trên."
+    ],
+    [
+      "Tích lũy gradient có chủ đích",
+      "PyTorch cộng dồn gradient qua nhiều lần backward. Khi chia một batch thành bốn phần bằng nhau, với loss trung bình mỗi phần, có thể chia từng loss cho 4 trước backward rồi chỉ step một lần. Nếu kích thước các phần khác nhau, cần cân theo số mẫu thực. Quên xóa gradient giữa hai lần cập nhật khiến bước sau mang cả tín hiệu cũ."
+    ],
+    [
+      "Loss nhảy vọt sau khi khôi phục job",
+      "Một lần chạy tiếp sau gián đoạn có loss tăng ngay từ vài bước đầu. Trọng số khớp nhưng learning rate trở về giá trị ban đầu. Job đã lưu model mà thiếu trạng thái optimizer và bộ điều chỉnh tốc độ học.",
+      "Lưu đồng bộ trọng số, optimizer, lịch learning rate và bước hiện tại. Với cùng batch và trạng thái ngẫu nhiên, so bước cập nhật trước và sau khôi phục. Kiểm tra đường loss có tiếp nối trong dung sai."
+    ]
+  ],
+  "24": [
+    [
+      "Baseline học được điều gì",
+      "TF-IDF tăng trọng số các cụm từ đặc trưng trong một câu và giảm vai trò những từ phổ biến toàn kho. Logistic regression học trọng số của từng đặc trưng cho việc phân loại. Cụm “số dư” là tín hiệu mạnh nhưng “số dư bị trừ sai” có thể là khiếu nại."
+    ],
+    [
+      "Đọc lỗi lớp thiểu số",
+      "Nếu cả 100 dự đoán đều là số dư, lớp này có 90 TP, 10 FP và 0 FN. F1 bằng 180 ÷ 190, khoảng 94,7%. Lớp khiếu nại có 0 TP và 10 FN nên F1 bằng 0. Macro-F1 chỉ khoảng 47,4% dù accuracy đạt 90%."
+    ],
+    [
+      "Phân tích trước khi thay model",
+      "Tách các câu bị nhầm thành nhóm từ viết tắt, phủ định và nhiều ý định. Nếu hai người gán nhãn cũng thường bất đồng ở câu có cả hai ý, cần chốt quy tắc ưu tiên hoặc cho phép đa nhãn. Khi quy tắc rõ mà baseline vẫn bỏ sót diễn đạt mới, mới có cơ sở thử encoder.",
+      "Chia dữ liệu theo hội thoại để các câu gần như trùng nhau của cùng khách không nằm ở cả hai tập. Ghi thêm độ trễ và tỷ lệ phải chuyển người khi điểm không đủ chắc chắn."
+    ],
+    [
+      "Khiếu nại bị chuyển sang hỏi số dư",
+      "Sau khi thêm nút gửi nhanh “kiểm tra số dư”, nhiều người nhập thêm “bị trừ hai lần”. Cụm soạn sẵn chiếm ưu thế trong đặc trưng. Phân nhóm theo nguồn nhập cho thấy lỗi tập trung ở tin có tiền tố tự động.",
+      "Tách phần giao diện tự thêm khỏi nội dung khách viết và lưu nguồn nhập riêng. So recall khiếu nại trước và sau trên cả tin viết tay lẫn tin mẫu, đồng thời kiểm tra số lần chuyển nhầm thực tế."
+    ]
+  ],
+  "25": [
+    [
+      "Hai kiểu truy vấn, hai kiểu sai",
+      "BM25 coi việc một từ hiếm xuất hiện trong tài liệu là tín hiệu mạnh. Lặp từ nhiều lần có lợi ích giảm dần. Điều chỉnh độ dài giúp tài liệu dài không thắng chỉ vì chứa nhiều từ. Dense retrieval có thể nối hai cách diễn đạt ít từ chung, song các mã chỉ khác một chữ số đôi khi có vector rất gần nhau."
+    ],
+    [
+      "Gộp bằng Reciprocal Rank Fusion",
+      "Giả sử A đứng đầu BM25 và vắng ở danh sách dense. B đứng thứ 3 ở BM25, thứ 2 ở dense. Với hằng số minh họa 60, mỗi danh sách đóng góp 1 ÷ (60 + hạng) cho tài liệu xuất hiện. A được 0,0164 và B được khoảng 0,032. B lên trước vì có tín hiệu từ cả hai nguồn.",
+      "Cách này tránh cộng trực tiếp điểm BM25 và cosine có thang khác nhau. Đổi lại nó bỏ qua khoảng cách điểm trong từng danh sách. Với truy vấn chứa mã định danh chắc chắn, có thể cần ưu tiên kết quả khớp chính xác."
+    ],
+    [
+      "Đặt phép so sánh công bằng",
+      "Giữ ngân sách cuối cùng ở cùng k cho BM25, dense và hybrid. Gộp theo ID tài liệu hoặc đoạn đã quy định trước. Đánh giá riêng truy vấn mã lỗi, câu viết tắt và diễn đạt tự nhiên. Nếu hybrid gọi hai dịch vụ song song, thời gian phản hồi còn phụ thuộc nhánh chậm hơn và thời gian gộp."
+    ],
+    [
+      "Mã E421 trả tài liệu E412",
+      "Điểm dense của hai mã gần nhau. Khi kiểm tra danh sách từ khóa, cả hai chỉ còn chữ E vì bước chuẩn hóa đã bỏ chữ số. Thêm trọng số cho BM25 lúc này không phục hồi phần mã đã mất.",
+      "Giữ trường mã nguyên vẹn để tìm khớp chính xác, dùng tìm kiếm ngữ nghĩa cho phần mô tả. Đo lại hạng đúng đầu tiên trên các cặp mã gần giống và kiểm tra nhóm truy vấn không có mã."
+    ]
+  ],
+  "26": [
+    [
+      "Hai ví dụ với số tài liệu khác nhau",
+      "Mô phỏng phía trên có hai tài liệu cần thiết. Lấy hai kết quả ban đầu tìm được một nên Recall@2 bằng 1/2. Sau khi xếp lại, cả hai nằm đầu danh sách, Recall@2 bằng 1. Trong ví dụ bốn tài liệu, mẫu số tăng thành 4 vì tập liên quan đã thay đổi."
+    ],
+    [
+      "Tính MRR cho cả bộ câu hỏi",
+      "|Câu|Hạng đúng đầu trong top 5|RR@5/A|1|1/B|2|0,5/C|Không có|0",
+      "MRR@5 là (1 + 0,5 + 0) ÷ 3 = 0,5. Nếu loại C khỏi phép tính, điểm sẽ tăng lên 0,75 dù trải nghiệm của khách không thay đổi. C ở đây có nguồn đúng trong kho, chỉ là hệ thống không lấy được nó."
+    ],
+    [
+      "Một kết quả đúng chưa chắc đủ",
+      "Khi câu hỏi cần cả điều kiện và thời hạn, hệ thống có thể đạt RR bằng 1 với đoạn điều kiện đứng đầu nhưng vẫn thiếu thời hạn. Theo dõi thêm tỷ lệ câu lấy đủ mọi bằng chứng bắt buộc. Với câu thật sự không có nguồn, đánh giá khả năng từ chối riêng vì mẫu số recall bằng 0."
+    ],
+    [
+      "MRR tăng nhưng khách vẫn phải hỏi lại",
+      "Bản mới thường đặt điều khoản chung lên hạng 1 nhưng đẩy điều kiện ngoại lệ ra khỏi top 5. Khi tách câu hỏi cần hai nguồn, tỷ lệ có đủ bằng chứng giảm từ 82% xuống 61% dù MRR chung tăng.",
+      "Gán nhóm bằng chứng bắt buộc cho từng truy vấn nhiều phần, thử lấy thêm mục liên quan trong cùng tài liệu. Kiểm tra tỷ lệ đủ nguồn, số token và tỷ lệ khách phải hỏi lại trên cùng nhóm câu."
+    ]
+  ],
+  "27": [
+    [
+      "Tách câu trả lời thành phát biểu",
+      "Giả sử hệ thống đáp “Đơn đã được xác nhận hôm nay và tiền sẽ về vào ngày mai”. Mệnh đề đầu cần trạng thái của đơn cụ thể. Mệnh đề sau cần một mốc chắc chắn. Quy định thời hạn tối đa không cung cấp cả hai bằng chứng đó."
+    ],
+    [
+      "Đúng nguồn và đủ ý",
+      "|Câu trả lời|Có căn cứ|Đủ điều kiện và thời hạn/Trong 3 ngày làm việc|Một phần|Thiếu mốc bắt đầu/Tối đa 3 ngày làm việc kể từ xác nhận|Có|Có/Ngày mai chắc chắn có tiền|Không|Không",
+      "Bảng giả định tài liệu nêu rõ mốc xác nhận. Nếu câu hỏi còn yêu cầu tình trạng hiện tại, câu thứ hai vẫn cần bước tra cứu thêm. Khi nguồn không đủ, nêu phần đã biết và phần chưa thể xác minh giúp tránh cam kết vượt thông tin."
+    ],
+    [
+      "Đánh giá chính bộ chấm",
+      "Lấy mẫu gồm câu đúng, câu sai tinh vi và câu thiếu dữ liệu. Hai người đánh giá độc lập rồi thống nhất tiêu chí cho phần bất đồng. Nếu judge cho qua 6 trong 20 câu có cam kết sai, tỷ lệ bỏ lọt lỗi nghiêm trọng là 30% dù phần lớn câu thường được chấm chính xác.",
+      "Giữ bộ mẫu đối chiếu độc lập với tập chỉnh prompt của judge. Lưu phiên bản nguồn, hướng dẫn và model chấm để có thể giải thích thay đổi điểm qua từng lần chạy."
+    ],
+    [
+      "Bộ chấm bỏ qua một từ làm đổi cam kết",
+      "Judge cho điểm cao vì câu trả lời và nguồn đều chứa “3 ngày”. Đọc các ca khiếu nại phát hiện model thường đổi “tối đa 3 ngày làm việc” thành “đúng 3 ngày”. Các từ chỉ mức độ chắc chắn và đơn vị thời gian đã biến mất.",
+      "Thêm cặp câu chỉ khác một điều kiện vào bộ đối chiếu của người chấm. Yêu cầu chỉ ra trích đoạn hỗ trợ từng mốc. So tỷ lệ lọt cam kết sai và tỷ lệ loại nhầm câu đúng trên tập giữ riêng."
+    ]
+  ],
+  "28": [
+    [
+      "Phân biệt ngày, thời lượng và mốc bắt đầu",
+      "“Hoàn trong 3 ngày làm việc kể từ khi được duyệt” cho biết số lượng, đơn vị và sự kiện bắt đầu. Nó chưa cho biết ngày cụ thể. Nếu trường date bắt buộc là một chuỗi ngày, model có động cơ điền một ngày có vẻ hợp lý chỉ để thỏa định dạng."
+    ],
+    [
+      "Hợp đồng đầu ra cho dữ liệu thiếu",
+      "|Trường|Giá trị mẫu|Căn cứ/date|null|Thiếu ngày duyệt/duration|3|Cụm 3 ngày làm việc/unit|business_day|Loại trừ ngày nghỉ/anchor|approval|Kể từ khi được duyệt",
+      "Lưu thêm đoạn trích nguyên văn và mã nguồn. Kiểm tra đoạn trích xuất hiện trong đúng tài liệu là bước đầu. Tiếp theo phải kiểm tra quan hệ giữa trường và đoạn trích vì cùng tài liệu có thể chứa ngày tạo yêu cầu lẫn ngày duyệt."
+    ],
+    [
+      "Ba tầng kiểm tra",
+      "Bộ phân tích cú pháp xác nhận đọc được JSON. Schema kiểm tra trường, kiểu và giá trị cho phép. Quy tắc nghiệp vụ kiểm tra ngày trên lịch, loại sự kiện và sự phù hợp với nguồn. Một chuỗi có dạng ngày hợp lệ vẫn có thể là ngày của sự kiện khác.",
+      "Nếu cần tính lịch, chuyển phần tính toán sang hàm xác định có múi giờ và lịch nghỉ phù hợp. Thiếu một đầu vào thì giữ trạng thái chưa biết để giao diện có thể diễn đạt đúng."
+    ],
+    [
+      "JSON hợp lệ nhưng điền nhầm ngày",
+      "Tỷ lệ parse đạt 100% trong khi nhiều phiếu ghi ngày hoàn tiền trước ngày duyệt. Đối chiếu đoạn trích cho thấy model lấy ngày tạo phiếu vì đó là ngày duy nhất xuất hiện. Mẫu định dạng cũ không cho phép thiếu giá trị.",
+      "Cho phép null, lưu loại sự kiện và kiểm tra bằng chứng cùng loại trước khi ghi. Phát lại các phiếu chỉ có ngày tạo, có nhiều ngày và không có ngày. Đếm riêng trường điền sai và trường để trống hợp lý."
+    ]
+  ],
+  "29": [
+    [
+      "Mất phản hồi sau khi đã ghi",
+      "Có hai lịch sử giống hệt nhau ở phía client. Yêu cầu có thể chưa tới máy chủ hoặc đã tạo phiếu thành công rồi mất phản hồi. Timeout chỉ phản ánh client hết thời gian chờ. Nếu gửi lại với mã mới, dịch vụ có thể hiểu đây là một yêu cầu độc lập."
+    ],
+    [
+      "Một mã cho một ý định",
+      "|Thời điểm|Client|Máy chủ/0 ms|Gửi K|Đánh dấu đang xử lý/600 ms|Chờ|Lưu phiếu T17 gắn K/800 ms|Hết thời gian|T17 đã tồn tại/1.200 ms|Tra cứu K|Trả T17",
+      "Dịch vụ cần giữ quan hệ giữa mã yêu cầu, phạm vi người dùng, nội dung và kết quả. Hai lần đến đồng thời phải được phân xử bằng thao tác ghi nguyên tử hoặc ràng buộc duy nhất. Cùng mã nhưng nội dung khác cần báo xung đột để tránh trả nhầm kết quả."
+    ],
+    [
+      "Kiểm soát số lần thử",
+      "Lỗi tham số sẽ lặp lại nếu gửi nguyên dữ liệu. Với lỗi tạm thời có thể thử lại an toàn, giới hạn tổng thời gian và tăng dần khoảng cách có thêm phần ngẫu nhiên để tránh nhiều client gọi lại cùng lúc. Nếu dịch vụ chỉ nhớ mã trong 24 giờ, yêu cầu sau thời hạn đó cần đối soát trước khi gửi lại."
+    ],
+    [
+      "Một lần bấm tạo hai phiếu",
+      "Dịch vụ ghi nhận hai mã yêu cầu khác nhau cách nhau 900 ms dù người dùng chỉ xác nhận một lần. Thư viện gọi lại tự sinh mã mới sau timeout. Cơ chế chống trùng ở backend vì thế coi đây là hai thao tác khác nhau.",
+      "Sinh mã khi ghi nhận ý định và giữ nó qua mọi lần gửi lại. Mô phỏng ngắt kết nối ngay sau khi lưu thành công, kiểm tra chỉ có một phiếu và mọi lần tra cứu cùng trả một mã phiếu."
+    ]
+  ],
+  "30": [
+    [
+      "Tách thời gian chờ khỏi thời gian sinh",
+      "Một request chờ gom batch 120 ms, xử lý prompt 300 ms rồi mất 80 ms để có token đầu tiên. Người dùng bắt đầu thấy chữ sau khoảng 500 ms. Nếu 99 token tiếp theo mất trung bình 30 ms mỗi token, toàn bộ câu trả lời hoàn tất sau khoảng 3,47 giây."
+    ],
+    [
+      "Chi phí của một batch không đồng đều",
+      "Trong batch có độ dài 10, 12, 14 và 100 token, nếu đệm tất cả tới 100, bộ xử lý nhận 400 vị trí cho 136 token thật. 264 vị trí là đệm. Gom câu gần độ dài có thể giảm lãng phí khi phép tính đi qua toàn bộ vùng đệm. Tuy vậy, đợi đủ câu dài tương tự có thể làm nhóm hiếm chờ lâu."
+    ],
+    [
+      "So sánh theo công việc hữu ích",
+      "Giả sử một máy tốn 36 đơn vị mỗi giờ và phục vụ đều 40 yêu cầu thành công mỗi giây. Chi phí cho 1.000 yêu cầu là 36 × 1.000 ÷ 144.000 = 0,25 đơn vị. Nếu nửa số yêu cầu quá hạn và bị bỏ, chi phí cho 1.000 kết quả dùng được tăng gấp đôi.",
+      "Khi đo, giữ cùng phân phối độ dài đầu vào và đầu ra. Báo chi phí trên kết quả đạt yêu cầu, P95 tới token đầu, P95 toàn trình và tỷ lệ bị hủy."
+    ],
+    [
+      "Giờ thấp điểm lại chờ token đầu lâu hơn",
+      "Cấu hình mới đợi đủ 16 câu hoặc hết 800 ms mới gửi batch. Giờ đông khách batch đầy ngay. Khi thưa, phần lớn request phải chờ đủ thời hạn dù GPU rảnh. Phân rã thời gian cho thấy độ trễ nằm ở bước gom.",
+      "Giảm thời gian chờ tối đa khi tải thấp. Phát lại cả giờ cao điểm và thấp điểm, so P95 tới token đầu, throughput và chi phí mỗi 1.000 câu trả lời hoàn tất."
+    ]
+  ],
+  "31": [
+    [
+      "Đơn vị đánh giá là tài liệu gốc",
+      "Một hóa đơn tạo ra năm ảnh xoay khác nhau vẫn có cùng bố cục và số tiền. Nếu chia từng ảnh độc lập, model có thể gặp lại cùng nội dung trong test. Gán nhóm theo mã tài liệu, sau đó mới sinh biến thể. Nếu cần đánh giá cửa hàng mới, cân nhắc giữ riêng cả mẫu bố cục."
+    ],
+    [
+      "Độ chính xác toàn trang dễ che lỗi quan trọng",
+      "|Nhóm|Số ảnh|Sai tổng tiền|Tỷ lệ sai/Rõ|900|9|1%/Mờ|100|20|20%/Gộp|1.000|29|2,9%",
+      "Điểm trung bình có vẻ tốt vì ảnh rõ chiếm đa số. Nếu tỷ trọng ảnh mờ tăng lên 30% và tỷ lệ sai từng nhóm giữ nguyên, tỷ lệ sai chung dự kiến thành 0,7 × 1% + 0,3 × 20% = 6,7%. Model có thể giữ nguyên trong khi lỗi tăng hơn gấp đôi."
+    ],
+    [
+      "So sánh trên từng cặp ảnh",
+      "Giữ ảnh gốc, nhãn chuẩn và các biến thể có mức mờ xác định. Ghi trường nào đổi từ đúng sang sai sau khi xoay và trường nào được fallback sửa. Với trường đã bị cắt hoàn toàn, đầu ra phù hợp có thể là “không đọc được”. Tách tỷ lệ đoán sai khỏi tỷ lệ cần chụp lại."
+    ],
+    [
+      "Một mẫu biên lai mới làm sai tổng tiền",
+      "Sau khi đối tác đổi bố cục, nhãn “tạm tính” và “thanh toán” nằm ở hai dòng gần nhau. OCR đọc đúng chữ nhưng bộ trích xuất lấy con số đầu tiên. Điểm nhận dạng ký tự gần như không đổi.",
+      "Gắn nhãn vùng dòng tổng theo bố cục mới, kiểm tra quan hệ với phí và giảm giá. Đo riêng lỗi trường tổng tiền ở cả hai phiên bản biểu mẫu trên các chứng từ gốc độc lập."
+    ]
+  ],
+  "32": [
+    [
+      "Hai mục tiêu đều có cơ sở",
+      "Nhóm model nhìn thấy những vụ bỏ sót có thiệt hại lớn. Đội vận hành biết một cảnh báo phải chờ nhiều giờ có thể mất giá trị. So sánh recall mà bỏ qua thời gian xử lý sẽ đánh giá quá cao lợi ích của việc tăng cảnh báo."
+    ],
+    [
+      "Đặt hai lựa chọn lên cùng dữ liệu",
+      "|Ngưỡng|Ca thật bắt được|Cảnh báo mỗi ngày/A|80|150/B|90|240",
+      "Giả sử có 100 ca thật và công suất 180 cảnh báo mỗi ngày. B tăng recall từ 80% lên 90% nhưng tạo thêm 60 việc tồn mỗi ngày. Sau năm ngày tải đều, có thể tồn 300 việc. A còn dư công suất cho 30 cảnh báo."
+    ],
+    [
+      "Một quyết định có thể xem xét lại",
+      "Nhóm có thể giữ A trong khi chạy B ở chế độ chỉ ghi nhận dự đoán. Sau đó xem những ca B bắt thêm nằm ở vị trí nào khi giới hạn 180 lượt xử lý và ước tính thiệt hại tránh được. Thống nhất trước ai theo dõi độ trễ và điều kiện thay đổi lựa chọn giúp cuộc thảo luận dựa trên bằng chứng mới."
+    ],
+    [
+      "Hai đội nhìn hai dashboard khác nhau",
+      "Đội model đếm 150 cảnh báo duy nhất, đội vận hành nhận 210 việc. Đối chiếu theo mã cảnh báo cho thấy 60 việc là các lần mở lại. Hai bên đang dùng hai đơn vị đo cho cùng một giới hạn nhân sự.",
+      "Giữ chỉ số cảnh báo duy nhất để tính precision và dùng lượt xử lý để dự báo tải. Thử thay đổi ngưỡng trong báo cáo mô phỏng, kiểm tra giờ công và thời gian chờ thực trước khi đồng ý mở rộng."
+    ]
+  ],
+  "33": [
+    [
+      "Chỉ số kỹ thuật đi vào luồng công việc",
+      "Một nhãn ý định sai có thể được nhân viên sửa ngay, hoặc khiến khách phải kể lại vấn đề sau khi chuyển phòng. Để tính tác động, cần nối dự đoán với lần chuyển thực tế và kết quả cuối theo mã hội thoại. Một hội thoại có thể tạo nhiều lượt chuyển."
+    ],
+    [
+      "Từ thời gian tiết kiệm gộp đến lợi ích ròng",
+      "Giả sử bản mới còn tạo 12 lượt xác minh bổ sung, mỗi lượt 4 phút. Chi phí tăng là 48 phút, lợi ích ròng ước tính còn 152 phút. Nếu mỗi lượt chuyển sai chỉ mất 2 phút, lợi ích ròng giảm xuống 32 phút. Kết luận nhạy với thời lượng giả định.",
+      "Thời gian lao động được giải phóng chưa tự động thành tiền tiết kiệm. Nó có thể giúp xử lý thêm yêu cầu hoặc giảm thời gian chờ. Muốn quy đổi sang chi phí, cần biết cách phân bổ nhân sự thực tế."
+    ],
+    [
+      "Chứng minh tác động khi triển khai",
+      "So sánh nhóm dùng luồng mới và nhóm đối chứng trong cùng giai đoạn. Phân nhóm theo khách hoặc hội thoại để các lượt liên quan không bị tách. Theo dõi thời gian đến khi giải quyết, tỷ lệ quay lại trong 7 ngày và mức hài lòng. Đợi đủ 7 ngày cho cả hai nhóm trước khi kết luận."
+    ],
+    [
+      "Thời gian xử lý giảm vì khách phải liên hệ lại",
+      "Thời gian xử lý mỗi phiên giảm từ 8 xuống 6 phút nhưng tỷ lệ quay lại tăng. Đọc theo mã vụ việc cho thấy phiên thường bị đóng sớm rồi khách phải mở phiên khác. Chỉ số theo lượt đã che phần việc chuyển sang ngày sau.",
+      "Cộng thời lượng của mọi phiên thuộc cùng vụ việc trong cửa sổ cố định. So với nhóm đối chứng đã đủ thời gian theo dõi, đồng thời kiểm tra tỷ lệ giải quyết ngay lần đầu và khiếu nại."
+    ]
+  ],
+  "34": [
+    [
+      "Từ trải nghiệm đến khoảng trống cụ thể",
+      "Nếu chỉ biết độ chính xác trung bình, kỹ sư chưa thể quyết định ảnh nào cần người xem. Khoảng trống thực tế là khả năng thiết kế đánh giá theo nhóm lỗi và chuyển kết quả thành quy tắc vận hành. Đây là năng lực có thể quan sát qua sản phẩm công việc."
+    ],
+    [
+      "Một kế hoạch có bằng chứng",
+      "|Giai đoạn|Sản phẩm công việc|Cách kiểm tra/Tháng 1–2|Bộ ảnh có nhãn theo trường|Đối chiếu độc lập/Tháng 3–4|Báo cáo lỗi theo nhóm|Chạy lại được/Tháng 5–6|Đề xuất ngưỡng chuyển duyệt|Kiểm tra trên ảnh mới",
+      "Đầu ra cuối cùng có giá trị khi đội khác hiểu được dữ liệu nào đã dùng, lỗi nào còn tồn tại và cần bao nhiêu lượt duyệt. Tỷ lệ lỗi mục tiêu nên dựa trên baseline đo được và chi phí thực tế."
+    ],
+    [
+      "Cách diễn đạt trong phỏng vấn",
+      "Ví dụ giả định. “Khi tích hợp OCR, tôi thấy điểm toàn trang chưa giúp đội vận hành quyết định có thể tự động điền tổng tiền hay không. Trong sáu tháng đầu, tôi muốn tự xây bộ đánh giá theo trường, cùng đội duyệt phân loại lỗi và đề xuất ngưỡng dựa trên tải thực tế.”",
+      "Trải nghiệm, điều còn thiếu và công việc mong muốn liên hệ trực tiếp. Câu nói không ngầm nhận một kết quả chưa đạt được."
+    ],
+    [
+      "Báo cáo thử nghiệm thiếu dữ liệu để ra quyết định",
+      "Kỹ sư có bảng accuracy nhưng khi nhóm vận hành hỏi cần bao nhiêu ca duyệt mỗi giờ thì không tính được. Dữ liệu đánh giá chỉ lưu nhãn dự đoán, thiếu confidence và mốc nhận ảnh.",
+      "Bổ sung điểm theo trường và khung giờ vào báo cáo đã giảm thiểu dữ liệu nhận dạng. Dự báo số ca phải duyệt ở từng ngưỡng, rồi đối chiếu với một tuần chạy quan sát. Sai lệch giữa dự báo và tải thật cho thấy phần cần cải thiện tiếp."
+    ]
+  ],
+  "35": [
+    [
+      "Dữ liệu đầu vào phải khớp thời điểm ra quyết định",
+      "Nội dung tin đầu và kênh tiếp nhận có sẵn khi phân luồng. Ghi chú xử lý, số lần chuyển và câu kết luận của nhân viên xuất hiện sau đó. Nếu dùng toàn bộ hội thoại để train, model có thể học trực tiếp câu “đã chuyển bộ phận hoàn tiền”."
+    ],
+    [
+      "Thiên lệch do hồ sơ đóng nhanh",
+      "Trong 100 phiếu gần nhất, 70 phiếu đơn giản đã đóng, 30 phiếu khó còn mở. Dùng riêng 70 phiếu sẽ khiến dữ liệu nghiêng về sự cố dễ. Giới hạn train ở các tuần đủ cũ giúp giảm thiên lệch, nhưng vẫn phải đo tỷ lệ còn mở theo từng nhóm.",
+      "Một bộ dữ liệu có thể lưu ba mốc riêng là lúc nhận, lúc có nhãn và lúc sửa nhãn cuối. Khi dựng lại lần huấn luyện, chọn phiên bản nhãn thực sự đã biết ở mốc đó."
+    ],
+    [
+      "Đánh giá luồng phân loại",
+      "Dùng quy tắc từ khóa làm mốc ban đầu. Chạy thêm bộ phân loại trên cùng tin đầu của các tuần tiếp theo. Khi nhãn đã đủ, so sánh macro-F1, recall của nhóm quan trọng và số phiếu chuyển sai. Ghi riêng ca không đủ thông tin được chuyển tiếp thủ công để tránh cải thiện điểm bằng cách bỏ ca khó."
+    ],
+    [
+      "Mô hình mới học thiên về phiếu dễ",
+      "Sau khi quy trình hỗ trợ thay đổi, nhóm tranh chấp cần thêm hai tuần để đóng hồ sơ. Bảng train tuần gần nhất hầu như chỉ còn câu hỏi đơn giản. So phân phối nhãn theo tuổi hồ sơ cho thấy tỷ lệ tranh chấp tăng mạnh sau ngày thứ 14.",
+      "Lùi cửa sổ train, báo tỷ lệ chưa đóng ở từng nhóm và giữ bản cũ chạy đối chứng. Đợi đủ nhãn rồi so recall tranh chấp cùng số lần chuyển sai trên cùng tuần tiếp nhận."
+    ]
+  ],
+  "36": [
+    [
+      "Một quyết định thiếu dữ kiện",
+      "Bản phát hành được duyệt dựa trên điểm gộp của tập có rất ít ảnh tối. Người duyệt có thể chịu trách nhiệm cho cách chọn chỉ số ngay cả khi lỗi kỹ thuật xuất phát từ nhiều thành phần. Cần phân biệt phần đã xác minh với giả thuyết về nguyên nhân."
+    ],
+    [
+      "Giới hạn ảnh hưởng trước khi điều tra",
+      "Tạm chuyển nhóm ảnh rủi ro sang xác nhận thủ công khi có đủ công suất. Nếu không thể nhận diện nhóm này một cách tin cậy, quay lại phiên bản ổn định. Giữ mã phiên bản, thời điểm và mẫu đã được phép dùng để so sánh cùng một ảnh trên hai bản.",
+      "So riêng chất lượng theo ánh sáng và theo loại thiết bị. Nếu bản cũ cũng sai trên ảnh mới, thay đổi phân phối ảnh là một giả thuyết đáng kiểm tra thêm."
+    ],
+    [
+      "Điều thay đổi sau sự cố",
+      "Một bản tổng kết hữu ích ghi quyết định, tác động, biện pháp giảm ảnh hưởng và người phụ trách lần kiểm tra sau. Ví dụ, bổ sung tập ảnh thiếu sáng vào đánh giá trước phát hành và quy định trần lỗi trường tổng tiền. Chỉ có thể nói quy trình hiệu quả sau khi nó phát hiện hoặc ngăn được một hồi quy cụ thể."
+    ],
+    [
+      "Khắc phục ảnh tối lại gây ùn tắc",
+      "Sau khi chuyển mọi ảnh thiếu sáng sang duyệt, số ca mỗi giờ vượt gấp đôi công suất. Lỗi tự điền giảm nhưng nhiều khách chờ quá lâu. Báo cáo ban đầu chỉ theo dõi độ chính xác và bỏ qua hàng đợi.",
+      "Khôi phục phiên bản ổn định cho nhóm đủ điều kiện, yêu cầu chụp lại khi mất bằng chứng và ưu tiên ca cần duyệt theo mức ảnh hưởng. Theo dõi cả lỗi lẫn thời gian chờ. Bổ sung ngưỡng tải vào tiêu chí quay lui của lần phát hành sau."
+    ]
+  ],
+  "37": [
+    [
+      "Biến một nhận xét thành kết luận kiểm tra được",
+      "Một phát biểu rõ hơn là “Trên cùng 200 ảnh sáng đã xác minh, số ảnh sai trường tổng tiền giảm từ 18 xuống 12 sau khi thêm bước đối chiếu”. Câu này xác định đối tượng đo, mẫu số, thay đổi kỹ thuật và chiều cải thiện."
+    ],
+    [
+      "Đọc cả mức giảm và giới hạn",
+      "Tỷ lệ lỗi giảm từ 9% xuống 6%. Hiệu tuyệt đối là 3 điểm phần trăm. So với 18 lỗi ban đầu, mức giảm tương đối là 6 ÷ 18, khoảng 33%. Nói “giảm 33%” mà bỏ số đếm khiến người nghe khó đánh giá quy mô.",
+      "Nếu 8 ảnh được sửa và 2 ảnh đúng bị làm sai, mức giảm ròng vẫn là 6. Cần đọc hai lỗi mới để biết có hậu quả nghiêm trọng nào bị điểm gộp che mất."
+    ],
+    [
+      "Vai trò của bằng chứng âm",
+      "Kết luận nên dừng ở nhóm ảnh đã đo. Nếu chưa thử ảnh tối và chưa đo thời gian xử lý, phát biểu “sẵn sàng phát hành” vượt quá dữ liệu. Khi có nhiều ảnh cùng một hóa đơn, cần tính tới sự phụ thuộc này trước khi suy rộng từ số lượng ảnh."
+    ],
+    [
+      "Báo cáo nói lỗi giảm nhưng bỏ qua ảnh bị từ chối",
+      "Bản mới chỉ trả kết quả cho 150 trong 200 ảnh và sai 6 ảnh. Bản cũ trả cả 200, sai 18. Tỷ lệ lỗi trong nhóm tự động giảm từ 9% xuống 4% nhưng đã có thêm 50 ca cần xử lý.",
+      "Báo song song độ phủ tự động 75%, độ chính xác trên phần tự động và số ca chờ duyệt. Đối chiếu kết quả cuối cùng của toàn bộ 200 ảnh cùng chi phí nhân công trước khi kết luận về lợi ích."
+    ]
+  ],
+  "38": [
+    [
+      "Giữ lại định nghĩa, thay đổi hậu quả",
+      "Với spam là lớp dương, FN là thư rác lọt vào hộp thư. FP là thư hợp lệ bị chặn. Trên hệ thống cảnh báo giao dịch, một FP có thể chỉ thêm bước xác nhận. Với email, một FP có thể khiến người nhận bỏ lỡ thông báo quan trọng."
+    ],
+    [
+      "Cùng confusion matrix, hai quyết định",
+      "|Chính sách|FP|FN/A|2|50/B|8|20",
+      "Nếu một FP tốn 10 đơn vị và một FN tốn 1, A có chi phí 70, B có chi phí 100. Nếu thư rác lọt qua tốn 5 đơn vị, A thành 270 và B thành 180. Thứ tự đảo chiều dù dự đoán giữ nguyên."
+    ],
+    [
+      "Hành động trung gian thay đổi bài toán",
+      "Chuyển thư nghi ngờ vào thư mục có thể khôi phục làm giảm hậu quả của một số FP. Tuy vậy, ít người mở thư mục đó nên số lần khôi phục chỉ phản ánh phần lỗi được nhận ra. Lấy mẫu thư của cả hai nhóm theo quy trình được phép để ước lượng sai số và theo dõi thay đổi theo thời gian."
+    ],
+    [
+      "Bộ lọc chặn nhầm thư xác nhận đơn hàng",
+      "Sau khi nhà cung cấp đổi mẫu thư, nhiều email hợp lệ có bố cục giống quảng cáo. Số lần khôi phục thấp nhưng bộ phận hỗ trợ nhận nhiều báo mất thư. Kiểm tra mẫu được phép đánh giá cho thấy nhiều khách chưa từng mở mục spam.",
+      "So FP theo mẫu thư và thời điểm thay đổi. Chuyển nhóm chưa chắc chắn sang luồng có thể xem lại, đánh giá trên thư mới và đo đồng thời số thư hợp lệ bị chặn cùng lượng spam lọt qua."
+    ]
+  ],
+  "39": [
+    [
+      "Đọc kết quả theo cặp",
+      "|Kết quả trên cùng truy vấn|Số câu/Cả hai đúng|72/Chỉ bản cũ đúng|4/Chỉ bản mới đúng|10/Cả hai sai|14",
+      "Bản mới sửa 10 câu và gây 4 hồi quy. Sáu câu tăng ròng che khuất 14 câu có kết quả thay đổi. Nhóm cần đọc cả bốn lỗi mới trước khi quyết định phát hành."
+    ],
+    [
+      "Một lỗi nghiêm trọng có thể đảo kết luận",
+      "Giả sử 10 câu được sửa đều là lỗi nhỏ, mỗi lỗi tốn 1 đơn vị. Ba lỗi mới cũng nhỏ nhưng một lỗi hứa sai thời hạn tốn 20 đơn vị. Thiệt hại tăng 23 − 10 = 13 đơn vị dù accuracy tăng. Trọng số trong ví dụ cần được thay bằng dữ liệu tác động thực tế khi ra quyết định."
+    ],
+    [
+      "Tách sửa lỗi khỏi mở rộng triển khai",
+      "So các đoạn lấy được, thứ hạng, prompt cuối và phát biểu sai trên từng truy vấn. Nếu reranker ưu tiên chính sách cũ, sửa bộ lọc thời gian hiệu lực rồi chạy lại cả nhóm từng sai lẫn bộ giữ riêng. Đo thêm độ trễ do xếp hạng và chi phí truy vấn.",
+      "Sau khi đạt tiêu chí đã đặt, có thể phục vụ một nhóm nhỏ và so với bản cũ. Cần giữ một cách quay lại cấu hình trước nếu lỗi nghiêm trọng xuất hiện. Bản tổng kết ghi rõ điều đã xác minh và điều còn cần quan sát."
+    ],
+    [
+      "Bản thử nghiệm tốt hơn nhưng cần quay lui",
+      "Khi mở cho một nhóm nhỏ, trợ lý mới trả lời chính xác hơn trên câu thông thường nhưng thỉnh thoảng đưa ra thời hạn đã hết hiệu lực. Trace cho thấy cache dùng chung giữa hai phiên bản kho tài liệu. Chỉ quay lại model cũ vẫn có thể giữ kết quả cache sai.",
+      "Tạm ngừng mở rộng, chuyển về cấu hình ổn định và vô hiệu hóa các mục cache bị ảnh hưởng. Đưa phiên bản kho và phạm vi áp dụng vào khóa cache. Phát lại các truy vấn biên, kiểm tra cả lần cache trống lẫn lần cache trúng rồi theo dõi lỗi nghiêm trọng trên nhóm nhỏ trước khi mở rộng."
+    ]
+  ]
+}

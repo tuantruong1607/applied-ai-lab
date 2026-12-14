@@ -34,49 +34,46 @@ const pack = JSON.parse(document.getElementById("pack").textContent);
 const lessons = pack.metadata.lessons,
   groups = [...new Set(lessons.map((l) => l.group))];
 const plan = [
-  [4, "Đặt quy tắc kiểm tra nhãn và vẽ nguồn dữ liệu."],
-  [17, 5, "Tự dựng bảng lỗi và giải thích chi phí FP, FN."],
-  [6, "Chọn ngưỡng và nêu ảnh hưởng của nhóm chưa phản hồi."],
-  [7, 21, "Lọc ID trùng theo thứ tự và lấy top 10 điểm."],
-  [20, "Viết test cho ID thiếu, ID 0 và ID lặp."],
-  [2, 3, "Vẽ mốc chia dữ liệu với nhãn đến muộn."],
-  [16, "Kể lại một quyết định trong 90 giây."],
-  [9, "Tìm một từ đa nghĩa và đặt hai câu khác nhau."],
-  [22, "Đi từ câu tiếng Việt đến dãy ID."],
-  [10, "Vẽ mask cho chuỗi 4 token."],
-  [11, 24, "Giải thích shape của logits và một bước SGD."],
-  [25, "So sánh baseline với classifier trên dữ liệu lệch."],
-  [8, 23, "Review một diff và thử lỗi padding."],
-  [1, 18, "Chọn checkpoint và giải thích khả năng tổng quát hóa."],
-  [29, "Vẽ sơ đồ luồng của một ứng dụng LLM đã làm."],
-  [26, 12, 27, "Tìm lỗi giữa retrieval và generation."],
-  [13, "Xử lý hai giao dịch cùng khớp."],
-  [30, "Mô tả test timeout không tạo ticket trùng."],
-  [14, 32, "Đánh giá lỗi số tiền trên ảnh biên lai."],
-  [15, 31, "Tách thời gian chờ và thời gian chạy model."],
-  [28, "Bảo vệ lựa chọn giữa chất lượng, độ trễ và chi phí."],
-  [36, "Phỏng vấn thử từ dữ liệu đến debug."],
-  [38, "Nói lại câu yếu nhất trong 45 giây."],
-  [33, "Kể một bất đồng trong nhóm và cách xử lý."],
-  [34, "Đề xuất cách đo tác động người dùng."],
-  [35, "Luyện trả lời vì sao bạn chọn vị trí này ở MoMo."],
-  [37, "Thực hiện một lượt phỏng vấn leadership."],
-  [39, "Chọn hai điểm yếu bằng tình huống mới."],
-  [19, 38, "Sửa hai điểm yếu, mỗi phiên một điểm."],
-  [40, "Diễn tập và ghi lại giới hạn còn lại."],
+  [4],
+  [17, 5],
+  [6],
+  [7, 21],
+  [20],
+  [2, 3],
+  [16],
+  [9],
+  [22],
+  [10],
+  [11, 24],
+  [25],
+  [8, 23],
+  [1, 18],
+  [29],
+  [26, 12, 27],
+  [13],
+  [30],
+  [14, 32],
+  [15, 31],
+  [28],
+  [36],
+  [38],
+  [33],
+  [34],
+  [35],
+  [37],
+  [39],
+  [19, 38],
+  [40],
 ];
 const phases = [
   "ML và dữ liệu",
   "NLP và mô hình",
   "Hệ thống AI",
-  "Luyện phỏng vấn",
-  "Tổng duyệt",
+  "Tình huống phỏng vấn",
+  "Tổng hợp",
 ];
 const key = "applied-ai.vi.1",
   digits = (n) => String(n).padStart(2, "0"),
-  today = () => Math.floor((Date.now() + 25200000) / 86400000),
-  date = (d) =>
-    new Date(d * 86400000).toLocaleDateString("vi-VN", { timeZone: "UTC" }),
   normal = (s) =>
     s
       .normalize("NFD")
@@ -119,7 +116,7 @@ try {
   if (localStorage.getItem(key))
     initial = parse(JSON.parse(localStorage.getItem(key)));
 } catch {
-  warning = "Không đọc được tiến độ. Hãy nhập bản sao trong Tiến độ.";
+  warning = "Không đọc được dữ liệu. Hãy nhập bản sao trong Đã lưu.";
 }
 const order = groups.flatMap((g) =>
   lessons.flatMap((l, i) => (l.group === g ? [i] : [])),
@@ -128,8 +125,7 @@ const num = (i) => digits(order.indexOf(i) + 1);
 const tabs = [
   ["Bài học", ReaderIcon],
   ["Lộ trình", CalendarIcon],
-  ["Ôn tập", CardStackIcon],
-  ["Tiến độ", BarChartIcon],
+  ["Đã lưu", BookmarkIcon],
 ];
 function Chart() {
   const [epoch, set, control] = useFrames(6, 2);
@@ -377,19 +373,14 @@ const snippets = {
   19: 'def has_id(row):\n    return row.get("id") not in (None, "")\n\nassert has_id({"id": 0})\nassert not has_id({})',
   20: "import heapq\nprint(heapq.nlargest(2, [4, 9, 7, 3]))  # [9, 7]",
 };
-function Lesson({ i, done, pass, go, saved, toggle }) {
-  const [attempt, set] = useValue(-1),
-    [quiz, show] = useValue(false),
-    a = lessons[i],
-    q = pack.quiz_questions[i],
-    ok = q.options[attempt] === q.answer;
-  const next = order[order.indexOf(i) + 1],
-    card = pack.flashcards[i];
+function Lesson({ i, go, saved, toggle }) {
+  const a = lessons[i],
+    ix = order.indexOf(i);
   return (
     <>
       <div className="crumb spread">
         <span>
-          {a.group} <em>/</em> Bài {num(i)} {done && <CheckCircledIcon />}
+          {a.group} <em>/</em> Bài {num(i)}
         </span>
         <button className="keep" aria-pressed={saved} onClick={toggle}>
           <BookmarkIcon />
@@ -405,171 +396,88 @@ function Lesson({ i, done, pass, go, saved, toggle }) {
           a.title
         )}
       </h1>
-      <div className="switcher">
-        {["Bài giảng", "Thực hành"].map((v, k) => (
-          <button
-            key={v}
-            className="tab"
-            aria-pressed={quiz === !!k}
-            onClick={() => show(!!k)}
-          >
-            {v}
-          </button>
-        ))}
+      <p className="intro">
+        {a.body
+          .split("**")
+          .map((s, j) => (j % 2 ? <strong key={j}>{s}</strong> : s))}
+      </p>
+      <div className="reading-jump">
+        <button
+          onClick={() =>
+            document.querySelector(".reading-text").scrollIntoView()
+          }
+        >
+          Đọc phân tích <ChevronDownIcon />
+        </button>
+        <button
+          onClick={() => document.getElementById("incident").scrollIntoView()}
+        >
+          Tình huống production <ChevronDownIcon />
+        </button>
       </div>
-      {!quiz ? (
-        <>
-          <p className="intro">
-            {a.body
-              .split("**")
-              .map((s, j) => (j % 2 ? <strong key={j}>{s}</strong> : s))}
-          </p>
-          {i === 0 && <Chart />}
-          {i !== 0 && <Visual i={i} />}
-          <div className="example">
-            <h2 className="flex gap-2 items-center">Ví dụ mẫu</h2>
-            {a.example.split("\n").map((s, j) => (
-              <p key={j}>{s}</p>
-            ))}
-            {snippets[i] && <pre>{snippets[i]}</pre>}
-          </div>
-          <div className="footer">
-            <span>Thử giải thích lại bằng lời của bạn.</span>
-            <button
-              className="btn"
-              onClick={() => {
-                show(true);
-                scrollTo(0, 0);
-              }}
-            >
-              Làm bài tập <ArrowRightIcon />
-            </button>
-          </div>
-        </>
-      ) : (
-        <section className="panel">
-          <div className="eyebrow">Chọn một đáp án</div>
-          <h2 className="my-4">{q.question}</h2>
-          {q.options.map((o, j) => (
-            <button
-              key={j}
-              className={"opt " + (attempt === j ? (ok ? "good" : "bad") : "")}
-              disabled={ok}
-              onClick={() => {
-                set(j);
-                if (o === q.answer) pass();
-              }}
-            >
-              <b>{"ABC"[j]}</b>
-              {o}
-            </button>
-          ))}
-          <div role="status">
-            {attempt !== -1 && (
-              <div className={ok ? "tip" : "tip bad"}>
-                {ok
-                  ? "Chính xác. " + q.explanation
-                  : "Chưa đúng. Đọc lại ví dụ rồi thử thêm một lần."}
+      {i === 0 && <Chart />}
+      {i !== 0 && <Visual i={i} />}
+      <article className="reading-text">
+        {a.sections.map(([heading, ...paras], j) => (
+          <section
+            key={heading}
+            id={j === a.sections.length - 1 ? "incident" : undefined}
+          >
+            {j === a.sections.length - 1 && (
+              <div className="incident-label">
+                <LightningBoltIcon />
+                Tình huống production · Giả lập
               </div>
             )}
-          </div>
-          {ok && (
-            <>
-              <h3 className="mt-6">Tự nói lại</h3>
-              <p>{card.front}</p>
-              <details>
-                <summary>Đối chiếu câu trả lời</summary>
-                <p>{card.back}</p>
-              </details>
-            </>
-          )}
-          <div className="footer">
-            <button className="plain" onClick={() => show(false)}>
-              <ArrowLeftIcon />
-              Bài giảng
-            </button>
-            {ok && (
-              <button
-                className="btn"
-                onClick={() => go(next === undefined ? "progress" : next)}
-              >
-                {next === undefined ? "Tiến độ" : "Bài tiếp theo"}
-                <ArrowRightIcon />
-              </button>
-            )}
-          </div>
-        </section>
-      )}
-    </>
-  );
-}
-function Review({ due, done, rate, go }) {
-  const [back, flip] = useValue(false),
-    id = due[0],
-    c = pack.flashcards[id],
-    future = Object.values(done)
-      .filter((r) => r.due !== null)
-      .map((r) => r.due);
-  return (
-    <>
-      <div className="eyebrow">Ghi nhớ chủ động</div>
-      <h1>Ôn tập</h1>
-      <p>
-        Sau khi làm đúng, bài sẽ trở lại vào ngày 1, 3, 7 và 14. Mốc ôn tiếp
-        theo tính từ lần bạn tự trả lời.
-      </p>
-      <section className="panel">
-        {c ? (
-          <>
-            <div className="eyebrow">
-              {due.length} thẻ đến hạn · Bài {num(+id)}
-            </div>
-            <h2 className="my-6">{c.front}</h2>
-            {back ? (
-              <>
-                <p>{c.back}</p>
-                <div className="footer">
-                  <button
-                    className="plain"
-                    onClick={() => {
-                      flip(false);
-                      rate(id, false);
-                    }}
-                  >
-                    <ResetIcon />
-                    Ôn lại ngày mai
-                  </button>
-                  <button
-                    className="btn"
-                    onClick={() => {
-                      flip(false);
-                      rate(id, true);
-                    }}
-                  >
-                    Đã nhớ <CheckIcon />
-                  </button>
+            <h2>{heading}</h2>
+            {paras.map((t, k) =>
+              t.startsWith("|") ? (
+                <div key={k} className="data-wrap">
+                  <table>
+                    {t
+                      .slice(1)
+                      .split("/")
+                      .map((row, r) => {
+                        const Cell = r ? "td" : "th",
+                          Group = r ? "tbody" : "thead";
+                        return (
+                          <Group key={r}>
+                            <tr>
+                              {row.split("|").map((v, h) => (
+                                <Cell key={h}>{v}</Cell>
+                              ))}
+                            </tr>
+                          </Group>
+                        );
+                      })}
+                  </table>
                 </div>
-              </>
-            ) : (
-              <button className="btn" onClick={() => flip(true)}>
-                Xem đáp án
-              </button>
+              ) : (
+                <p key={k}>{t}</p>
+              ),
             )}
-          </>
+            {j === 0 && snippets[i] && <pre>{snippets[i]}</pre>}
+          </section>
+        ))}
+      </article>
+      <div className="footer">
+        {ix > 0 ? (
+          <button className="link" onClick={() => go(order[ix - 1])}>
+            <ArrowLeftIcon /> Bài trước
+          </button>
         ) : (
-          <>
-            <h2>Chưa có thẻ đến hạn</h2>
-            <p>
-              {future.length
-                ? "Lần ôn tiếp theo vào " + date(Math.min(...future)) + "."
-                : "Làm đúng bài tập để mở thẻ ôn."}
-            </p>
-            <button className="btn" onClick={() => go("learn")}>
-              Tiếp tục học <ArrowRightIcon />
-            </button>
-          </>
+          <span />
         )}
-      </section>
+        {ix + 1 < order.length ? (
+          <button className="btn" onClick={() => go(order[ix + 1])}>
+            Bài tiếp theo <ArrowRightIcon />
+          </button>
+        ) : (
+          <button className="btn" onClick={() => go("plan")}>
+            Lộ trình
+          </button>
+        )}
+      </div>
     </>
   );
 }
@@ -577,22 +485,16 @@ function App() {
   const [s, update] = useValue(initial),
     [warn, error] = useValue(warning),
     [tab, view] = useValue(0),
-    [day, tick] = useValue(today()),
     [query, search] = useValue(""),
     [marked, filter] = useValue(false),
     [open, expand] = useValue([lessons[s.i].group]),
     [drawer, menu] = useValue(false),
     [msg, notify] = useValue(""),
     ref = useRef();
-  const done = s.done,
-    count = Object.keys(done).length,
-    due = Object.keys(done)
-      .filter((k) => done[k].due !== null && done[k].due <= day)
-      .sort((a, b) => done[a].due - done[b].due);
   function navigate() {
     const route = location.hash.slice(1),
       i = order[Number(route.split("/")[1]) - 1],
-      t = ["learn", "plan", "review", "progress"].indexOf(route);
+      t = ["learn", "plan", "saved"].indexOf(route);
     if (route.startsWith("lesson/") && i !== undefined) {
       update((x) => ({ ...x, i }));
       expand([lessons[i].group]);
@@ -612,10 +514,9 @@ function App() {
   useEffect(() => {
     navigate();
     addEventListener("hashchange", navigate);
-    let tm = setInterval(() => tick(today()), 30000);
+
     return () => {
       removeEventListener("hashchange", navigate);
-      clearInterval(tm);
     };
   }, []);
   useEffect(() => {
@@ -624,7 +525,7 @@ function App() {
       if (!warning || s !== initial)
         localStorage.setItem(key, JSON.stringify(s));
     } catch {
-      error("Không lưu được trên máy này. Hãy xuất tiến độ trước khi đóng.");
+      error("Không lưu được trên máy này. Hãy xuất dữ liệu trước khi đóng.");
     }
   }, [s]);
   useEffect(() => {
@@ -649,23 +550,28 @@ function App() {
       let obj = JSON.parse(await f.text());
       if (obj.course !== key) throw Error();
       const loaded = parse(obj);
-      if (confirm("Thay tiến độ hiện tại bằng bản sao đã chọn?")) {
+      if (confirm("Thay dữ liệu hiện tại bằng bản sao đã chọn?")) {
         update(loaded);
         expand([lessons[loaded.i].group]);
-        notify("Đã nhập tiến độ.");
+        notify("Đã nhập dữ liệu.");
         error("");
       }
     } catch {
-      notify("Bản sao không hợp lệ. Tiến độ cũ được giữ nguyên.");
+      notify("Bản sao không hợp lệ. Dữ liệu cũ được giữ nguyên.");
     }
     e.target.value = "";
   }
   const matched = order.filter(
     (i) =>
       (!marked || s.saved.includes(i)) &&
-      normal(lessons[i].title + " " + lessons[i].group).includes(
-        normal(query.trim()),
-      ),
+      normal(
+        [
+          lessons[i].title,
+          lessons[i].group,
+          lessons[i].body,
+          ...lessons[i].sections.flat(),
+        ].join(" "),
+      ).includes(normal(query.trim())),
   );
   function sidebar() {
     return (
@@ -734,9 +640,7 @@ function App() {
               >
                 <Icon />
                 <span>{g}</span>
-                <small>
-                  {ids.filter((k) => done[k]).length}/{ids.length}
-                </small>
+                <small>{ids.length}</small>
                 <ChevronDownIcon className={visible ? "rotate-180" : ""} />
               </button>
               {visible &&
@@ -747,12 +651,7 @@ function App() {
                     aria-current={!tab && i === s.i ? "page" : undefined}
                     onClick={() => go(i)}
                   >
-                    {done[i] ? (
-                      <CheckCircledIcon className="green" />
-                    ) : (
-                      <small>{num(i)}</small>
-                    )}
-                    {lessons[i].title}
+                    <small>{num(i)}</small> {lessons[i].title}
                   </button>
                 ))}
             </section>
@@ -779,11 +678,10 @@ function App() {
               <button
                 key={name}
                 aria-current={k === tab ? "page" : undefined}
-                onClick={() => go(["learn", "plan", "review", "progress"][k])}
+                onClick={() => go(["learn", "plan", "saved"][k])}
               >
                 <Icon />
                 {name}
-                {k === 2 && due.length > 0 && <b>{due.length}</b>}
               </button>
             ))}
           </nav>
@@ -824,15 +722,15 @@ function App() {
         <aside>
           <div className="summary">
             <div className="spread text-sm">
-              <strong>Tiến độ khóa học</strong>
+              <strong>Vị trí bài đọc</strong>
               <span>
-                {count} / {lessons.length}
+                {num(s.i)} / {lessons.length}
               </span>
             </div>
             <progress
-              value={count}
+              value={num(s.i)}
               max={lessons.length}
-              aria-label="Số bài đã làm đúng"
+              aria-label="Vị trí bài hiện tại"
             />
           </div>
           {sidebar()}
@@ -855,14 +753,6 @@ function App() {
                     : [...s.saved, s.i],
                 })
               }
-              done={done[s.i]}
-              pass={() => {
-                if (!done[s.i])
-                  update({
-                    ...s,
-                    done: { ...done, [s.i]: { level: 0, due: today() + 1 } },
-                  });
-              }}
               go={go}
             />
           )}
@@ -871,8 +761,8 @@ function App() {
               <div className="eyebrow">Học theo ngày</div>
               <h1>Lộ trình 30 ngày</h1>
               <p>
-                Mỗi ngày tập trung vào một đầu ra. Dấu tích cho biết bạn đã trả
-                lời đúng các câu hỏi của ngày đó.
+                Các bài đọc được nhóm theo chủ đề. Bạn có thể mở từng bài theo
+                thứ tự bất kỳ.{" "}
               </p>
               {plan.map((a, j) => (
                 <React.Fragment key={j}>
@@ -880,13 +770,9 @@ function App() {
                   <section className="task">
                     <strong className="green flex gap-2">
                       Ngày {digits(j + 1)}
-                      {a.slice(0, -1).every((k) => done[k - 1]) && (
-                        <CheckCircledIcon />
-                      )}
                     </strong>
                     <div>
-                      <strong>{a.at(-1)}</strong>
-                      {a.slice(0, -1).map((k) => (
+                      {a.map((k) => (
                         <button
                           className="link"
                           key={k}
@@ -903,38 +789,17 @@ function App() {
             </>
           )}
           {tab === 2 && (
-            <Review
-              due={due}
-              done={done}
-              go={go}
-              rate={(id, ok) => {
-                let level = ok ? done[id].level + 1 : 0;
-                update({
-                  ...s,
-                  done: {
-                    ...done,
-                    [id]: {
-                      level,
-                      due: level === 4 ? null : today() + [1, 2, 4, 7][level],
-                    },
-                  },
-                });
-              }}
-            />
-          )}
-          {tab === 3 && (
             <>
-              <div className="eyebrow">Dữ liệu trên thiết bị</div>
-              <h1>Tiến độ của bạn</h1>
+              <h1>Bài đã lưu</h1>
               <p>
-                Đã làm đúng {count}/{lessons.length} bài. Tiến độ lưu riêng theo
-                trình duyệt và địa chỉ web. Xuất bản sao trước khi chuyển địa
-                chỉ, đổi máy hoặc dùng bản offline.
+                {s.saved.length
+                  ? "Dấu trang được lưu trên trình duyệt này."
+                  : "Chọn “Lưu bài” ở đầu bài đọc để xem lại tại đây."}
               </p>
               <div className="flex flex-wrap gap-3 my-6">
                 <button className="btn" onClick={backup}>
                   <DownloadIcon />
-                  Xuất tiến độ
+                  Xuất bản sao
                 </button>
                 <button
                   className="plain"
@@ -952,18 +817,12 @@ function App() {
                 />
               </div>
               <div role="status">{msg}</div>
-              {order.map((k) => (
+              {s.saved.map((k) => (
                 <button className="record spread" key={k} onClick={() => go(k)}>
                   <strong>
                     {num(k)} · {lessons[k].title}
                   </strong>
-                  <small>
-                    {done[k]
-                      ? done[k].due === null
-                        ? "Đã ôn 4 lần"
-                        : "Ôn " + date(done[k].due)
-                      : "Chưa hoàn tất"}
-                  </small>
+                  <ArrowRightIcon />{" "}
                 </button>
               ))}
             </>

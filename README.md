@@ -2,12 +2,12 @@
 
 **[Tải bản học offline](https://raw.githubusercontent.com/tuantruong1607/applied-ai-lab/main/course/index.html)** · Lưu file HTML rồi mở bằng trình duyệt. Nếu thấy mã nguồn, dùng Ctrl+S để lưu. Không cần API key hay máy chủ.
 
-[Mở trang học](https://vgent.io.vn/) · 40 bài trong lộ trình 30 ngày. Các bài ngắn về ML, Python, Transformer, đánh giá và vận hành AI. Bắt đầu với biểu đồ loss, thử chọn epoch rồi trả lời một câu hỏi mới. Mỗi bài có ví dụ trước phần thực hành. Tất cả số liệu đều là giả định.
+[Mở trang học](http://vgent.io.vn/) · 40 bài đọc tiếng Việt theo lộ trình 30 ngày. Mỗi bài có mô phỏng tương tác, phân tích ví dụ và một tình huống production giả lập. Các số liệu dùng để minh họa.
 
-- Ôn tập theo mốc 1, 3, 7, 14 ngày nếu nhớ đúng và ôn lại hôm sau nếu quên. Lịch tính theo giờ Việt Nam khi mở ứng dụng.
-- Dữ liệu học chỉ nằm trong trình duyệt. Dùng **Tiến độ → Xuất tiến độ** trước khi chuyển trình duyệt, thay đổi đường dẫn hoặc xóa dữ liệu. Trình duyệt có thể giới hạn lưu trữ file cục bộ.
-- Mã nguồn khóa học ở [course](course). Chỉnh [lessons.json](course/lessons.json), chỉnh giao diện trong `course/app.jsx` và `course/style.css`, chạy `cd course && npm ci && npm run build` với Node.js và Python 3 để tạo lại `course/index.html` cùng bản Pages trong `docs/`. Mỗi dòng dữ liệu gồm nhóm, tên, nội dung, ví dụ, câu hỏi, 3 lựa chọn, chỉ số đúng từ 0, giải thích, mặt trước và mặt sau thẻ.
-- Fork từ [Skill-Anything](https://github.com/SYuan03/Skill-Anything), sử dụng SkillPack, QuizQuestion, Flashcard và WebExporter với giao diện riêng. [MIT](LICENSE).
+- Tìm kiếm trong nội dung bài, lưu dấu trang và xuất bản sao tại **Đã lưu**. Dữ liệu cá nhân nằm trong trình duyệt.
+- Mã nguồn trong [course](course). Phần giới thiệu và ví dụ ở [lessons.json](course/lessons.json). Các mục phân tích và tình huống ở [notes.json](course/notes.json), khóa là chỉ số gốc của bài tính từ 0. Mục cuối là tình huống production.
+- Chạy `cd course && npm ci && npm run build` với Node.js và Python 3 để tạo lại bản offline và trang trong `docs/`.
+- Fork từ [Skill-Anything](https://github.com/SYuan03/Skill-Anything), sử dụng SkillPack và WebExporter với giao diện riêng. [MIT](LICENSE).
 
 ---
 
