@@ -254,5 +254,389 @@
     "Nêu giả thuyết và cách bác bỏ nó. Có thể bổ sung rủi ro người phản hồi khác người không phản hồi.",
     "Hãy kể một quyết định thật trong 60 giây. Bạn đã tự làm gì và còn thiếu bằng chứng nào?",
     "Tự đối chiếu bốn ý gồm vai trò, lựa chọn thay thế, bằng chứng đã có và giới hạn. Đừng gán kết quả giả định cho dự án."
+  ],
+  [
+    "ML & dữ liệu",
+    "Đọc confusion matrix",
+    "Chốt lớp dương trước. Với cảnh báo gian lận, Positive là dự đoán fraud. True và False cho biết dự đoán đúng hay sai. Bốn ô đều là số đếm.",
+    "Có 100 ca fraud trong 10.000 giao dịch. Cảnh báo 150 lần, 80 lần đúng. TP = 80, FP = 70, FN = 20. Trong 9.850 giao dịch không bị cảnh báo, trừ 20 ca bỏ sót còn TN = 9.830.",
+    "Có 500 giao dịch, 30 cảnh báo và 4 ca bỏ sót. TN là bao nhiêu?",
+    [
+      "470",
+      "466",
+      "474"
+    ],
+    1,
+    "470 ca không bị cảnh báo gồm cả 4 ca fraud bị bỏ sót. Lấy 470 trừ 4.",
+    "Vì sao FP không phải 70/150?",
+    "FP là số ca cảnh báo sai. 70/150 là tỷ lệ cảnh báo sai trong nhóm được cảnh báo."
+  ],
+  [
+    "ML & dữ liệu",
+    "Regularization và underfitting",
+    "Khi cả train và validation đều kém, hãy thử học thuộc một batch nhỏ để tìm lỗi pipeline. Nếu chỉ validation kém, kiểm tra chênh lệch phân phối trước khi kết luận overfitting.",
+    "Sau khi kiểm tra split, thử giảm số tham số hoặc thêm dropout khi train. Dropout tạm bỏ ngẫu nhiên một phần hoạt động của mạng. Khi đánh giá, chuyển sang eval để tắt dropout. Chỉ đổi một yếu tố mỗi lần.",
+    "Một model không học nổi 8 mẫu sạch sau rất nhiều bước. Ưu tiên gì?",
+    [
+      "Kiểm tra nhãn, gradient và bước cập nhật",
+      "Tăng dropout lên 90%",
+      "Dùng test chọn cấu hình"
+    ],
+    0,
+    "Kiểm tra lỗi triển khai trước. Regularization quá mạnh còn có thể làm model khó khớp dữ liệu hơn.",
+    "Phân biệt underfitting và overfitting bằng dấu hiệu nào?",
+    "Cả hai tập đều kém gợi ý underfitting. Train tốt nhưng validation kém gợi ý overfitting hoặc khác biệt dữ liệu."
+  ],
+  [
+    "Python thực hành",
+    "Git và luồng dữ liệu",
+    "Để đọc một codebase lớn, bắt đầu từ một request cụ thể. Lần theo route, hàm biến đổi dữ liệu, lời gọi model và nơi đóng gói kết quả. Ghi tên và kiểu dữ liệu ở mỗi bước.",
+    "Một API trả về ID sai. Kiểm tra ID ở đầu vào, trước khi gọi model và khi tạo response. Nếu hai điểm đầu đúng, đọc phần chuyển đổi output. Dùng git diff cho thay đổi chưa stage và git diff --staged cho thay đổi chuẩn bị commit.",
+    "Input đúng, output thô đúng nhưng response sai. Nên đọc gì trước?",
+    [
+      "Toàn bộ thư mục train",
+      "Định nghĩa optimizer",
+      "Hàm ánh xạ output sang response"
+    ],
+    2,
+    "Tìm điểm đầu tiên dữ liệu thay đổi sai. Viết regression test cho chính đường đi đó.",
+    "Bạn giao gì cho AI khi khám phá repo?",
+    "Nhờ tìm entry point và liệt kê đường gọi kèm đường dẫn, sau đó tự đối chiếu với test hoặc trace."
+  ],
+  [
+    "Python thực hành",
+    "Test dữ liệu biên",
+    "Một test tốt làm rõ hành vi khi dữ liệu xấu. Với ID bị thiếu, cần quyết định bỏ qua, cách ly hay báo lỗi trước khi viết code.",
+    "Quy ước cách ly dòng thiếu ID, vẫn chấp nhận ID 0. Điều kiện if not row.get(\"id\") loại nhầm 0. So sánh với None và kiểm tra riêng chuỗi rỗng. Kiểm tra cả kết quả và số dòng bị loại.",
+    "Ca nào phân biệt được kiểm tra truthiness với kiểm tra None?",
+    [
+      "ID bằng 42",
+      "ID bằng 0",
+      "ID bằng None"
+    ],
+    1,
+    "0 là falsy nhưng không phải None. Một ví dụ nhỏ có thể phát hiện lỗi mà hàng nghìn ID dương không chạm tới.",
+    "Khi nào test regression có giá trị?",
+    "Khi test thất bại trước bản sửa và thành công sau bản sửa, đồng thời kiểm tra đúng yêu cầu."
+  ],
+  [
+    "Python thực hành",
+    "Top-k và độ phức tạp",
+    "Khi chỉ cần vài phần tử tốt nhất, có thể duy trì min-heap kích thước k. Phần tử nhỏ nhất trong nhóm dẫn đầu nằm ở gốc.",
+    "Với k = 2, nhận 4 rồi 9. Khi 7 tới, thay 4 bằng 7. Khi 3 tới, bỏ qua. Chi phí O(n log k) với k ít nhất 2, bộ nhớ phụ O(k). Dùng heapq.nlargest cho trường hợp đơn giản.",
+    "Cần 10 điểm cao nhất từ luồng một triệu điểm. Chọn cách nào tiết kiệm bộ nhớ?",
+    [
+      "Giữ heap 10 phần tử",
+      "Lưu toàn bộ rồi sắp xếp",
+      "Chỉ lưu điểm lớn nhất"
+    ],
+    0,
+    "Heap giữ đúng số ứng viên cần thiết. Nếu cần toàn bộ thứ tự thì sắp xếp có thể đơn giản hơn.",
+    "Dùng gì nếu chỉ cần một phần tử lớn nhất?",
+    "Duyệt một lần, giữ phần tử tốt nhất đã thấy. Thời gian O(n), bộ nhớ phụ O(1)."
+  ],
+  [
+    "NLP & Transformer",
+    "Tokenization tiếng Việt",
+    "Tokenizer chia chữ thành đơn vị mà model nhận biết rồi ánh xạ mỗi đơn vị sang ID. Một từ tiếng Việt có thể gồm nhiều âm tiết và tokenizer còn có thể tách nhỏ hơn.",
+    "Với từ vựng giả định, “hoàn tiền” có thể thành [12, 48]. Hai ID này chỉ là khóa tra cứu embedding. Đổi tokenizer mà dùng lại bảng embedding cũ có thể khiến ID mang nghĩa khác.",
+    "Model mới phân loại kém sau khi thay tokenizer. Cần so sánh gì trước?",
+    [
+      "Màu giao diện",
+      "Kích thước máy chủ",
+      "Token ID và special token trên cùng câu"
+    ],
+    2,
+    "Kiểm tra tokenizer, phiên bản model, quy tắc chuẩn hóa và truncation bằng cùng một ví dụ.",
+    "Vì sao không thể suy số token từ số từ?",
+    "Tokenizer có thể tách từ thành nhiều mảnh hoặc ghép cụm, còn thêm token đặc biệt."
+  ],
+  [
+    "NLP & Transformer",
+    "Padding trong PyTorch",
+    "Để tạo một batch hình chữ nhật, thêm token đệm vào câu ngắn. Attention mask đánh dấu token thật. Khi tự tính vector trung bình, phải loại padding khỏi cả tổng và mẫu số.",
+    "Hidden state một chiều [2, 4, 9], mask [1, 1, 0]. Trung bình đúng là (2 + 4)/2 = 3. Nếu chỉ nhân mask rồi lấy mean trên cả ba vị trí, kết quả là 2.",
+    "Test nào bắt được lỗi padding trong mean pooling?",
+    [
+      "Chỉ thử câu dài nhất",
+      "So sánh cùng một câu trước và sau khi thêm padding ở eval mode",
+      "Chỉ kiểm tra shape"
+    ],
+    1,
+    "Vector phải gần như không đổi khi chỉ thêm đệm bên phải và dùng đúng mask, vị trí cùng chế độ đánh giá.",
+    "Cách tránh chia cho 0 với hàng toàn padding?",
+    "Chặn mẫu số tối thiểu 1 và phát hiện hàng rỗng để xử lý riêng. Không xem vector rỗng là câu hợp lệ."
+  ],
+  [
+    "NLP & Transformer",
+    "Một bước huấn luyện",
+    "Forward tạo logits. Loss đo sai lệch. Backward tính gradient theo từng tham số. Optimizer dùng gradient để cập nhật trọng số. Learning rate điều khiển độ dài bước.",
+    "Với loss = (w − 3)², ở w = 1 gradient bằng −4. SGD với learning rate 0,1 đưa w lên 1,4 và loss giảm từ 4 xuống 2,56. Xóa gradient mỗi bước trừ khi chủ động tích lũy.",
+    "Đã gọi backward nhưng không thấy trọng số đổi. Có thể thiếu bước nào?",
+    [
+      "optimizer.step()",
+      "model.eval()",
+      "Đổi tên lớp"
+    ],
+    0,
+    "Backward ghi gradient, còn optimizer.step mới sửa tham số. Kiểm tra cả requires_grad và learning rate.",
+    "Vì sao không dùng test loss để cập nhật trọng số?",
+    "Khi tối ưu trên test, test trở thành một phần của quá trình học và mất tính độc lập."
+  ],
+  [
+    "NLP & Transformer",
+    "Phân loại ý định",
+    "Bắt đầu với một baseline đơn giản như TF-IDF và logistic regression. Đo trên cùng split với encoder đã fine-tune. Đọc các cặp nhãn hay nhầm trước khi nâng độ phức tạp.",
+    "Giả sử 90 câu hỏi số dư và 10 câu khiếu nại. Dự đoán hết là số dư đạt 90% accuracy nhưng bỏ qua khiếu nại. Macro-F1 tính F1 cho từng lớp rồi trung bình để lớp hiếm có trọng số ngang lớp phổ biến.",
+    "Model B tăng macro-F1 nhưng chậm gấp ba lần. Cần thêm thông tin gì?",
+    [
+      "Số lớp trong model lớn nhất",
+      "Tên framework",
+      "Recall từng nhóm và ngân sách độ trễ sản phẩm"
+    ],
+    2,
+    "So sánh model trên mục tiêu thật, gồm lỗi nhóm quan trọng và chi phí vận hành.",
+    "Khi nào thử fine-tuning?",
+    "Khi đã có dữ liệu đại diện, baseline và lỗi có thể cải thiện bằng học theo nhiệm vụ. Kiểm tra trên tập độc lập."
+  ],
+  [
+    "Hệ thống AI",
+    "BM25, embedding và hybrid",
+    "BM25 ưu tiên từ khớp, tính độ hiếm và điều chỉnh độ dài tài liệu. Dense retrieval so sánh vector theo ngữ nghĩa. Hybrid kết hợp hai danh sách ứng viên.",
+    "Truy vấn “E421” cần khớp mã chính xác. Truy vấn “tiền đi đâu rồi” có thể cần nội dung “giao dịch chờ xử lý”. Dùng tìm kiếm từ khóa cho mã, dense cho diễn đạt tương đương, sau đó gộp theo thứ hạng.",
+    "Vì sao không nên cộng thẳng điểm BM25 và cosine?",
+    [
+      "Vì không thể chạy hai bộ tìm kiếm",
+      "Vì thang điểm và phân phối có thể rất khác",
+      "Vì cosine luôn bằng 0"
+    ],
+    1,
+    "Có thể chuẩn hóa trên tập validation hoặc kết hợp bằng thứ hạng như reciprocal rank fusion.",
+    "Khi nào nên đổi cách chunk?",
+    "Khi đoạn chứa câu trả lời thường bị cắt khỏi điều kiện áp dụng hoặc nằm ngoài ngữ cảnh cần thiết."
+  ],
+  [
+    "Hệ thống AI",
+    "Recall@k và MRR",
+    "Recall@k đo phần tài liệu liên quan được lấy trong k kết quả đầu. Reciprocal rank lấy nghịch đảo vị trí liên quan đầu tiên. MRR là trung bình giá trị này trên các truy vấn.",
+    "Có 4 tài liệu liên quan, top 5 chứa 2 tài liệu ở hạng 2 và 5. Recall@5 = 2/4. Reciprocal rank = 1/2. Khi không có kết quả đúng trong danh sách đánh giá, reciprocal rank bằng 0.",
+    "Chỉ có một tài liệu đúng ở vị trí 4. Recall@5 và reciprocal rank là bao nhiêu?",
+    [
+      "1 và 0,25",
+      "0,2 và 1",
+      "0,25 và 1"
+    ],
+    0,
+    "Tìm được toàn bộ tài liệu liên quan, nhưng người đọc phải đến vị trí thứ tư.",
+    "Muốn đo chất lượng thứ tự với nhiều mức liên quan thì dùng gì?",
+    "Có thể dùng nDCG@k, ưu tiên tài liệu liên quan cao ở vị trí đầu và chuẩn hóa theo thứ tự lý tưởng."
+  ],
+  [
+    "Hệ thống AI",
+    "Đánh giá câu trả lời RAG",
+    "Tách câu trả lời thành các phát biểu có thể đối chiếu. Chấm từng phát biểu theo nguồn, sau đó kiểm tra câu trả lời có giải quyết đúng yêu cầu không.",
+    "Nguồn nói “tối đa 3 ngày làm việc”. Câu trả lời “chắc chắn ngày mai” thêm một cam kết không được hỗ trợ. Khi dùng LLM judge, đối chiếu một mẫu với người chấm và xem riêng các lỗi nghiêm trọng.",
+    "Model trích nguyên văn điều khoản nhưng trả lời sai câu hỏi. Lỗi chính là gì?",
+    [
+      "Không có trích dẫn",
+      "Sai kích thước vector",
+      "Thiếu tính liên quan tới câu hỏi"
+    ],
+    2,
+    "Một câu có thể bám sát nguồn mà vẫn vô ích. Đánh giá grounding và task success riêng.",
+    "Vì sao cần kiểm tra LLM judge với người chấm?",
+    "Judge có thể ưu tiên văn phong hoặc bỏ sót sai lệch. Cần rubric rõ và kiểm tra bất đồng theo nhóm lỗi."
+  ],
+  [
+    "Hệ thống AI",
+    "Thiết kế prompt và đầu ra",
+    "Tách hướng dẫn, dữ liệu và định dạng kết quả. Cho model một cách biểu diễn điều chưa biết. Kiểm tra đầu ra bằng code trước khi dùng tiếp.",
+    "Trích ngày hoàn tiền. Nếu tài liệu chỉ ghi thời hạn chung, schema cho phép date = null và lưu evidence. Kiểm tra ngày có tồn tại, giá trị có bằng chứng và các trường bắt buộc.",
+    "JSON hợp lệ nhưng ngày không xuất hiện trong bằng chứng. Hành động phù hợp?",
+    [
+      "Tin vì schema hợp lệ",
+      "Đánh dấu chưa xác minh và kiểm tra lại",
+      "Tự điền ngày hiện tại"
+    ],
+    1,
+    "Schema xác minh cấu trúc. Tính đúng của nội dung cần kiểm tra riêng.",
+    "Một test quan trọng cho trích xuất là gì?",
+    "Cho mẫu thiếu trường cần tìm và yêu cầu hệ thống để trống thay vì tự đoán."
+  ],
+  [
+    "Hệ thống AI",
+    "Timeout và gọi lại tool",
+    "Khi không nhận được phản hồi, chưa biết thao tác đã thành công hay chưa. Với thao tác tạo dữ liệu, chỉ retry nếu dịch vụ hỗ trợ chống tạo trùng hoặc đã xác minh trạng thái.",
+    "Tạo ticket với idempotency key ổn định theo yêu cầu. Máy chủ lưu ticket nhưng phản hồi bị ngắt. Tra cứu theo key rồi trả ticket cũ, không tạo ticket thứ hai. Giới hạn số lần thử.",
+    "Test nào kiểm tra rủi ro tạo trùng tốt nhất?",
+    [
+      "Mô phỏng ghi thành công rồi mất phản hồi và thử lại",
+      "Chỉ mock HTTP 200",
+      "Chỉ đo tốc độ"
+    ],
+    0,
+    "Xác nhận chỉ có một ticket sau hai lần gửi cùng key. Key phải được backend xử lý nguyên tử.",
+    "Khi nào chuyển cho người hỗ trợ?",
+    "Khi không thể xác định trạng thái sau số lần thử giới hạn hoặc thao tác vượt quyền."
+  ],
+  [
+    "Hệ thống AI",
+    "Batching và chi phí inference",
+    "Batching gom yêu cầu để xử lý chung, có thể tăng throughput nhưng thêm thời gian chờ. Với LLM, đo riêng thời gian tới token đầu và tốc độ sinh các token tiếp theo.",
+    "Cấu hình A đạt 40 yêu cầu/giây và P95 1,2 giây. B đạt 65 yêu cầu/giây nhưng P95 3,1 giây. Với giới hạn 2 giây, thử batch trung gian trên cùng phân phối độ dài prompt.",
+    "Vì sao cần giữ phân phối độ dài output tương đương khi benchmark?",
+    [
+      "Để mọi prompt giống hệt nhau",
+      "Vì độ dài không ảnh hưởng",
+      "Vì sinh nhiều token hơn thường tốn thời gian hơn"
+    ],
+    2,
+    "Nếu workload khác, chênh lệch latency có thể do khối lượng xử lý. Đo cả chi phí trên một tác vụ thành công.",
+    "KV cache giúp gì?",
+    "Lưu key và value của token trước để tái sử dụng khi sinh token mới, đổi lại tốn thêm bộ nhớ."
+  ],
+  [
+    "Hệ thống AI",
+    "Kiểm thử ảnh tài liệu",
+    "Đánh giá theo nhóm ảnh và từng trường. Ảnh mờ, xoay hoặc cắt góc có thể làm sai tổng tiền dù chữ còn lại rõ. Chia train và test theo tài liệu gốc để tránh trùng.",
+    "Tạo các biến thể từ cùng hóa đơn giả, giữ chúng trong cùng split. So sánh OCR và OCR có fallback trên cùng bộ ảnh. Ghi cả lỗi từng trường, số ca cần duyệt và độ trễ.",
+    "Tại sao không để ảnh gốc vào train và bản xoay vào test?",
+    [
+      "Vì test quá nhỏ",
+      "Vì model đã thấy gần như cùng nội dung",
+      "Vì ảnh xoay không bao giờ đọc được"
+    ],
+    1,
+    "Biến thể của cùng một mẫu có thể tạo leakage và làm điểm test quá lạc quan.",
+    "Vì sao cần đánh giá theo trường?",
+    "Sai số tiền và sai dấu câu có hậu quả khác nhau. Độ chính xác chung có thể che lỗi quan trọng."
+  ],
+  [
+    "Phỏng vấn",
+    "Bất đồng trong nhóm",
+    "Kể một tình huống thật theo bốn phần ngắn gồm bối cảnh, trách nhiệm, hành động và kết quả. Làm rõ điểm hợp lý của đồng đội trước khi nói cách giải quyết.",
+    "Ví dụ giả định, một người muốn tăng Recall còn người kia sợ tăng tải hỗ trợ. Nhóm thống nhất kiểm tra hai ngưỡng trên cùng dữ liệu và đặt mức trần số ca cần duyệt. Kết quả cần báo theo những gì thực sự đo được.",
+    "Chi tiết nào thể hiện ownership rõ nhất?",
+    [
+      "Việc chính bạn đề xuất và theo đến kết quả",
+      "Tên công cụ dài nhất",
+      "Chỉ trích đồng đội"
+    ],
+    0,
+    "Nêu hành động quan sát được, giới hạn trách nhiệm và bài học. Có thể kể cả quyết định mình đã thay đổi.",
+    "Kể một lần bạn đổi ý vì bằng chứng mới.",
+    "Nêu quan điểm ban đầu, bằng chứng thay đổi quyết định và điều bạn làm sau đó."
+  ],
+  [
+    "Phỏng vấn",
+    "Từ metric đến tác động",
+    "Liên kết một lỗi kỹ thuật với hành vi người dùng và chi phí. Ghi rõ giả định. Điểm offline chưa chứng minh tác động thực tế nếu hành vi thay đổi khi triển khai.",
+    "Giảm 40 lần chuyển tiếp sai, mỗi lần giả định tốn 5 phút. Ước tính tiết kiệm 200 phút. Cần kiểm tra thời lượng thật và tỷ lệ khách phải quay lại vì chưa được giải quyết.",
+    "Cách trình bày nào trung thực khi chưa thử ngoài thực tế?",
+    [
+      "Đã tiết kiệm 200 phút mỗi ngày",
+      "Chắc chắn hài lòng hơn",
+      "Ước tính 200 phút trên mẫu, cần đo thời gian thực"
+    ],
+    2,
+    "Đơn vị, phạm vi và giả định giúp người nghe phân biệt dự báo với quan sát.",
+    "Khi tự động hóa CSKH, cần theo dõi gì ngoài tỷ lệ tự xử lý?",
+    "Tỷ lệ giải quyết đúng, khiếu nại lại và thời gian đến khi vấn đề được giải quyết."
+  ],
+  [
+    "Phỏng vấn",
+    "Mục tiêu nghề nghiệp",
+    "Trình bày từ trải nghiệm thật đến khoảng trống năng lực, sau đó nối với công việc cụ thể. Một mục tiêu có thể kiểm chứng thuyết phục hơn danh sách công nghệ.",
+    "Khung luyện nói cho vai trò AI fintech. Nêu một tính năng đã tham gia, một giới hạn khi đo chất lượng và một mục tiêu sáu tháng như tự thiết kế đánh giá cho tính năng. Thay mọi chi tiết bằng trải nghiệm thật.",
+    "Điều gì nên dùng để giải thích lựa chọn công ty?",
+    [
+      "Phỏng đoán về đội nội bộ",
+      "Nhiệm vụ đã công bố gắn với mục tiêu cá nhân",
+      "Danh sách framework đang nổi"
+    ],
+    1,
+    "Kết nối một nhu cầu có thật của vai trò với bằng chứng cá nhân và cách đóng góp.",
+    "Vì sao muốn tham gia chương trình trainee khi đã đi làm?",
+    "Tự nêu khoảng trống cụ thể, lý do môi trường đó giúp lấp khoảng trống và giá trị bạn mang đến."
+  ],
+  [
+    "Phỏng vấn",
+    "Mock kỹ thuật",
+    "Trả lời theo luồng từ đầu vào đến kết quả. Mỗi quyết định cần một phương án thay thế, một cách đo và một tình huống thất bại.",
+    "Bài giả lập 90 giây. Thiết kế luồng phân loại phản hồi khi nhãn đến muộn. Giải thích mốc chia dữ liệu, baseline và cách kiểm tra leakage. Sau đó thử bỏ một nguồn dữ liệu và nêu điều thay đổi.",
+    "Nếu chưa biết chính xác mức cải thiện, xử lý thế nào?",
+    [
+      "Nêu điều đã đo và đề xuất thí nghiệm còn thiếu",
+      "Suy ra từ kích thước model",
+      "Đưa một con số để dễ hình dung mà không nói là giả định"
+    ],
+    0,
+    "Trình bày ranh giới của bằng chứng và phép đo tiếp theo. Phần tự nói là bài thực hành chính.",
+    "Nếu nguồn nhãn chậm thêm một tuần, bạn đổi gì?",
+    "Kiểm tra lại cửa sổ nhãn, thời điểm huấn luyện, độ phủ và cách chia tập trước khi so sánh."
+  ],
+  [
+    "Phỏng vấn",
+    "Mock leadership",
+    "Khi được hỏi về thất bại, chọn tình huống thật có phần trách nhiệm của mình. Mô tả ràng buộc, quyết định, phản hồi đã nhận và thay đổi có thể quan sát.",
+    "Luyện 90 giây về một lần tính năng chưa đạt yêu cầu. Sau đó tự trả lời câu hỏi tiếp theo về điều bạn sẽ làm khác nếu chỉ có nửa thời gian. Tránh tiết lộ dữ liệu nội bộ.",
+    "Cách kết thúc câu chuyện nào cho thấy bạn đã học?",
+    [
+      "Khẳng định sẽ không bao giờ sai",
+      "Đổ lỗi cho thời gian",
+      "Nêu thay đổi trong cách làm và cách kiểm tra nó"
+    ],
+    2,
+    "Chỉ dùng ví dụ bạn thực sự tham gia. Phân biệt kết quả của nhóm và đóng góp cá nhân.",
+    "Nếu chỉ còn một nửa thời gian, bạn cắt gì?",
+    "Giữ phần giải quyết nhu cầu chính và kiểm tra rủi ro lớn nhất. Nêu rõ tính năng hoãn và lý do."
+  ],
+  [
+    "Phỏng vấn",
+    "Sửa câu trả lời yếu",
+    "Đánh giá câu trả lời theo bốn điểm gồm đúng kỹ thuật, rõ vai trò, có bằng chứng và nêu giới hạn. Chọn một lỗi quan trọng để sửa trước.",
+    "Câu “model tốt hơn” thiếu phép so sánh. Thay bằng cấu trúc gồm baseline, tập đánh giá, chỉ số và điều chưa thể kết luận. Thử nói lại trong 45 giây mà không xem ghi chú.",
+    "Bạn có 45 giây và chưa có số liệu production. Giữ nội dung nào?",
+    [
+      "Kể toàn bộ thư viện",
+      "Quyết định, cách đo offline và giới hạn",
+      "Suy đoán tác động thật"
+    ],
+    1,
+    "Nói ít nhưng đủ kiểm chứng. Nếu vướng ở câu hỏi tiếp theo, ghi lại chính câu đó để ôn.",
+    "Câu yếu nhất trong lần phỏng vấn thử là gì?",
+    "Trả lời lại không dùng tài liệu. Chỉ tự đánh dấu nhớ khi giải thích được trên ca khác."
+  ],
+  [
+    "Phỏng vấn",
+    "Ôn tập trên tình huống mới",
+    "Khả năng chuyển kiến thức sang bài toán mới là dấu hiệu hiểu sâu hơn việc nhớ một đáp án. Thay bối cảnh nhưng giữ cấu trúc lỗi.",
+    "Chuyển từ fraud sang lọc thư rác. Một thư quan trọng bị chặn là FP nếu spam là lớp dương. Chọn ngưỡng theo tổn thất của từng loại lỗi rồi kiểm tra theo thời gian.",
+    "Nhãn spam đến từ người chủ động phản hồi. Rủi ro chính là gì?",
+    [
+      "Nhóm phản hồi có thể không đại diện toàn bộ người dùng",
+      "Tất cả phản hồi đều sai",
+      "Không thể đo Recall trong mọi trường hợp"
+    ],
+    0,
+    "Cần một mẫu đối chiếu đủ đại diện, gồm cả nhóm ít phản hồi.",
+    "Chọn hai điểm yếu còn lại bằng cách nào?",
+    "Dùng một ca mới, ghi chỗ cần gợi ý và chỗ không bảo vệ được quyết định. Ưu tiên lỗi ảnh hưởng kết luận."
+  ],
+  [
+    "Phỏng vấn",
+    "Diễn tập cuối",
+    "Chuẩn bị ba câu chuyện có thật gồm một quyết định kỹ thuật, một tình huống phối hợp và một lần thay đổi vì phản hồi. Chỉ ghi từ khóa để tránh học thuộc.",
+    "Tự giới thiệu 45 giây, bảo vệ dự án 90 giây, xử lý một ca lỗi và nói về hướng phát triển. Kết thúc bằng một câu hỏi về cách đội đo chất lượng hoặc hỗ trợ trainee.",
+    "Khi gặp câu hỏi chưa biết, lựa chọn nào tốt nhất?",
+    [
+      "Hứa có thể giải quyết ngay",
+      "Đổi sang chủ đề khác",
+      "Nêu phần biết, giả định và bước kiểm chứng"
+    ],
+    2,
+    "Tách điều chắc chắn khỏi suy luận và cho thấy cách kiểm tra. Không dùng điểm quiz làm dự đoán kết quả tuyển dụng.",
+    "Bạn sẽ hỏi người phỏng vấn điều gì?",
+    "Chọn một câu liên quan đến cách đánh giá thành công trong vai trò hoặc cách một tính năng được kiểm chứng."
   ]
 ]
